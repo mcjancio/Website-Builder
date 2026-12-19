@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<!--
+  DESIGN PLAN (showcase mode)
+  Direction: Retro-industrial editorial — darkroom graphite, film-canister amber, paper cream
+  Palette: --graphite #16171a · --soot #23252a · --amber #e8a23a · --paper #efe8da · --mist #9aa3ad · --safelight #d4472c
+  Type: Fraunces (display, variable) + JetBrains Mono (technical voice) — 2 families
+  Signature element: one procedural 3D camera that travels through the whole story (fixed stage)
+  CONCEPT: the brand NOCTU and the NOCTU 35 camera are fictional.
+-->
+<html lang="pl" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>NOCTU 35 — kompaktowy aparat na film 35 mm (projekt koncepcyjny)</title>
+  <meta name="description" content="NOCTU 35 to fikcyjny kompaktowy aparat analogowy na film 35 mm. Interaktywna prezentacja produktu: budowa obiektywu, mechanizm filmu, specyfikacja i konfigurator 3D.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="{{SITE_URL}}/">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#16171a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NOCTU 35 — aparat na film 35 mm (koncept)">
+  <meta property="og:description" content="Fikcyjna marka, prawdziwa przyjemność oglądania: obróć aparat, rozłóż obiektyw, skonfiguruj własny wariant.">
+  <meta property="og:url" content="{{SITE_URL}}/">
+  <meta property="og:locale" content="pl_PL">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="modulepreload" href="libs/three.bundle.min.js">
+  <script type="module" src="js/app.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": "{{SITE_URL}}/#website", "url": "{{SITE_URL}}/", "name": "NOCTU 35 — projekt koncepcyjny", "inLanguage": "pl" },
+      { "@type": "WebPage", "@id": "{{SITE_URL}}/#webpage", "url": "{{SITE_URL}}/", "name": "NOCTU 35 — kompaktowy aparat na film 35 mm", "isPartOf": { "@id": "{{SITE_URL}}/#website" }, "inLanguage": "pl" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Przejdź do treści</a>
+
+  <!-- Fixed 3D stage behind the story. Fallback illustration is visible until WebGL renders its first frame. -->
+  <div class="stage" aria-hidden="false">
+    <canvas id="stage-canvas" class="stage__canvas" tabindex="0" role="img"
+            aria-label="Model 3D aparatu NOCTU 35. Przeciągnij lub użyj strzałek, aby obrócić."></canvas>
+    <div class="stage__fallback" role="img" aria-label="Ilustracja aparatu NOCTU 35 (wersja bez 3D)">
+      <svg viewBox="0 0 320 200" width="320" height="200" aria-hidden="true" focusable="false">
+        <rect x="20" y="52" width="280" height="122" rx="14" fill="#23252a" stroke="#efe8da" stroke-opacity=".35"/>
+        <rect x="20" y="40" width="280" height="22" rx="8" fill="#9aa3ad"/>
+        <rect x="236" y="30" width="26" height="12" rx="3" fill="#e8a23a"/>
+        <rect x="40" y="70" width="46" height="26" rx="4" fill="#0f1013" stroke="#9aa3ad"/>
+        <circle cx="168" cy="118" r="50" fill="#16171a" stroke="#9aa3ad" stroke-width="4"/>
+        <circle cx="168" cy="118" r="34" fill="#1d3a4a" stroke="#efe8da" stroke-opacity=".4"/>
+        <circle cx="156" cy="106" r="9" fill="#efe8da" fill-opacity=".35"/>
+      </svg>
+    </div>
+    <div class="stage__loader" aria-hidden="true"><span></span></div>
+  </div>
+
+  <header class="site-header">
+    <a href="#start" class="brand" aria-label="NOCTU — strona główna">
+      <svg class="brand__mark" viewBox="0 0 40 40" width="28" height="28" aria-hidden="true" focusable="false">
+        <circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <circle cx="20" cy="20" r="8" fill="currentColor"/>
+        <path d="M20 2v8M20 30v8M2 20h8M30 20h8" stroke="currentColor" stroke-width="2.5"/>
+      </svg>
+      <span class="brand__word">NOCTU</span>
+    </a>
+    <nav class="quick-nav" aria-label="Szybki dostęp">
+      <a href="#konfigurator" class="btn btn--ghost">Konfigurator</a>
+      <button type="button" class="btn btn--menu" aria-expanded="false" aria-controls="menu" data-menu-open hidden>Menu</button>
+    </nav>
+  </header>
+
+  <!-- Full-screen menu: a plain list of links without JS (visible in the page flow); an overlay dialog with JS. -->
+  <div id="menu" class="menu" aria-labelledby="menu-title">
+    <div class="menu__inner">
+      <p id="menu-title" class="menu__eyebrow">Rozdziały</p>
+      <ol class="menu__list">
+        <li><a href="#start" data-preview="start"><span class="menu__no">01</span> Początek</a></li>
+        <li><a href="#obiektyw" data-preview="obiektyw"><span class="menu__no">02</span> Budowa obiektywu</a></li>
+        <li><a href="#mechanizm" data-preview="mechanizm"><span class="menu__no">03</span> Mechanizm i film</a></li>
+        <li><a href="#specyfikacja" data-preview="specyfikacja"><span class="menu__no">04</span> Specyfikacja</a></li>
+        <li><a href="#konfigurator" data-preview="konfigurator"><span class="menu__no">05</span> Konfigurator</a></li>
+        <li><a href="#koniec" data-preview="koniec"><span class="menu__no">06</span> Koniec rolki</a></li>
+      </ol>
+      <button type="button" class="btn btn--ghost menu__close" data-menu-close hidden>Zamknij</button>
+    </div>
+  </div>
+
+  <main id="main-content" class="story">
+    <section id="start" class="chapter chapter--hero" data-stage="start" aria-labelledby="hero-title">
+      <div class="panel">
+        <p class="eyebrow">NOCTU · kompakt 35 mm</p>
+        <h1 id="hero-title" class="display">NOCTU&nbsp;35<span class="display__sub">Mgła</span></h1>
+        <p class="lead">Kieszonkowy aparat na film 35&nbsp;mm z jasnym obiektywem 35&nbsp;mm f/2.8 i cichą migawką centralną. Bez ekranu, bez powiadomień — trzydzieści sześć decyzji na jednej rolce.</p>
+        <fieldset class="swatches" data-js-only hidden>
+          <legend>Kolor korpusu</legend>
+          <label class="swatch"><input type="radio" name="hero-body" value="grafit"><span class="swatch__dot"></span><span class="swatch__name">Grafit</span></label>
+          <label class="swatch"><input type="radio" name="hero-body" value="szalwia"><span class="swatch__dot"></span><span class="swatch__name">Szałwia</span></label>
+          <label class="swatch"><input type="radio" name="hero-body" value="piasek"><span class="swatch__dot"></span><span class="swatch__name">Piasek</span></label>
+          <label class="swatch"><input type="radio" name="hero-body" value="kobalt"><span class="swatch__dot"></span><span class="swatch__name">Kobalt</span></label>
+        </fieldset>
+        <p class="hint" data-js-only hidden>Przeciągnij aparat, aby go obrócić · strzałki na klawiaturze też działają</p>
+        <a href="#obiektyw" class="scroll-cue">Przewiń, aby zajrzeć do środka</a>
+      </div>
+    </section>
+
+    <section id="obiektyw" class="chapter chapter--right" data-stage="obiektyw" aria-labelledby="lens-title">
+      <div class="panel">
+        <p class="eyebrow">02 · Optyka</p>
+        <h2 id="lens-title" class="h2">Pięć soczewek, jedna&nbsp;ostrość</h2>
+        <p>Obiektyw NOCTU 35&nbsp;mm f/2.8 składa się z pięciu elementów w czterech grupach. Przewijaj, aby zobaczyć, jak rozkłada się na części — albo użyj przycisku.</p>
+        <button type="button" class="btn" data-toggle="explode" aria-pressed="false" data-js-only hidden>Rozłóż obiektyw</button>
+        <dl class="specs specs--big">
+          <div><dt>Ogniskowa</dt><dd>35&nbsp;mm</dd></div>
+          <div><dt>Jasność</dt><dd>f/2.8 – f/16</dd></div>
+          <div><dt>Konstrukcja</dt><dd>5 el. / 4 gr.</dd></div>
+          <div><dt>Minimalna odległość</dt><dd>0,7&nbsp;m</dd></div>
+          <div><dt>Gwint filtra</dt><dd>40,5&nbsp;mm</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="mechanizm" class="chapter" data-stage="mechanizm" aria-labelledby="mech-title">
+      <div class="panel">
+        <p class="eyebrow">03 · Mechanizm</p>
+        <h2 id="mech-title" class="h2">Film, który&nbsp;słychać</h2>
+        <ol class="steps">
+          <li><strong>Otwórz klapkę.</strong> Tylna ścianka odchyla się na zawiasie po lewej stronie.</li>
+          <li><strong>Włóż kasetę i zaczep listek.</strong> Film przechodzi przed okienkiem naświetlania na szpulę odbiorczą.</li>
+          <li><strong>Naciśnij spust.</strong> Migawka otwiera się na ułamek sekundy, a dźwignia przesuwa film o jedną klatkę.</li>
+          <li><strong>Przewiń.</strong> Po 36 klatkach pokrętło zwija film z powrotem do kasety.</li>
+        </ol>
+        <div class="controls" data-js-only hidden>
+          <button type="button" class="btn" data-toggle="door" aria-pressed="false">Otwórz klapkę</button>
+          <button type="button" class="btn" data-action="shoot">Zrób zdjęcie</button>
+          <button type="button" class="btn btn--ghost" data-action="rewind">Przewiń film</button>
+        </div>
+        <p class="counter" data-js-only hidden>Klatka <output id="frame-count" aria-live="polite">0</output> / 36</p>
+      </div>
+    </section>
+
+    <section id="specyfikacja" class="chapter chapter--right" data-stage="specyfikacja" aria-labelledby="spec-title">
+      <div class="panel panel--wide">
+        <p class="eyebrow">04 · Dokumentacja</p>
+        <h2 id="spec-title" class="h2">Specyfikacja techniczna</h2>
+        <div class="controls" data-js-only hidden>
+          <button type="button" class="btn" data-toggle="blueprint" aria-pressed="false">Rysunek techniczny</button>
+          <div class="segmented" role="group" aria-label="Widok">
+            <button type="button" class="btn btn--seg" data-view="front" aria-pressed="false">Przód</button>
+            <button type="button" class="btn btn--seg" data-view="top" aria-pressed="false">Góra</button>
+            <button type="button" class="btn btn--seg" data-view="back" aria-pressed="false">Tył</button>
+          </div>
+        </div>
+        <ul class="spec-list">
+          <li><button type="button" class="spec-item" data-part="lens" aria-pressed="false"><span>Obiektyw</span><span>35&nbsp;mm f/2.8, 5 el./4 gr.</span></button></li>
+          <li><button type="button" class="spec-item" data-part="shutter" aria-pressed="false"><span>Migawka</span><span>centralna, 1&nbsp;s – 1/500&nbsp;s, B</span></button></li>
+          <li><button type="button" class="spec-item" data-part="viewfinder" aria-pressed="false"><span>Wizjer</span><span>optyczny, pokrycie ok. 85&nbsp;%</span></button></li>
+          <li><button type="button" class="spec-item" data-part="body" aria-pressed="false"><span>Korpus</span><span>118 × 72 × 38&nbsp;mm, 310&nbsp;g</span></button></li>
+          <li><button type="button" class="spec-item" data-part="door" aria-pressed="false"><span>Klapka tylna</span><span>okienko podglądu kasety</span></button></li>
+          <li><button type="button" class="spec-item" data-part="rewind" aria-pressed="false"><span>Pokrętło przewijania</span><span>ręczne, ze składaną korbką</span></button></li>
+        </ul>
+        <p class="note">Wszystkie parametry są częścią projektu koncepcyjnego — aparat nie istnieje.</p>
+      </div>
+    </section>
+
+    <section id="konfigurator" class="chapter" data-stage="konfigurator" aria-labelledby="cfg-title">
+      <div class="panel">
+        <p class="eyebrow">05 · Konfigurator</p>
+        <h2 id="cfg-title" class="h2">Twój NOCTU</h2>
+        <div class="configurator" role="group" aria-labelledby="cfg-title" data-js-only hidden>
+          <fieldset class="swatches">
+            <legend>Korpus</legend>
+            <label class="swatch"><input type="radio" name="body" value="grafit"><span class="swatch__dot"></span><span class="swatch__name">Grafit</span></label>
+            <label class="swatch"><input type="radio" name="body" value="szalwia"><span class="swatch__dot"></span><span class="swatch__name">Szałwia</span></label>
+            <label class="swatch"><input type="radio" name="body" value="piasek"><span class="swatch__dot"></span><span class="swatch__name">Piasek</span></label>
+            <label class="swatch"><input type="radio" name="body" value="kobalt"><span class="swatch__dot"></span><span class="swatch__name">Kobalt</span></label>
+          </fieldset>
+          <fieldset class="swatches">
+            <legend>Pasek</legend>
+            <label class="swatch"><input type="radio" name="strap" value="karmel"><span class="swatch__dot"></span><span class="swatch__name">Karmel</span></label>
+            <label class="swatch"><input type="radio" name="strap" value="czern"><span class="swatch__dot"></span><span class="swatch__name">Czerń</span></label>
+            <label class="swatch"><input type="radio" name="strap" value="oliwka"><span class="swatch__dot"></span><span class="swatch__name">Oliwka</span></label>
+            <label class="swatch"><input type="radio" name="strap" value="wino"><span class="swatch__dot"></span><span class="swatch__name">Wino</span></label>
+          </fieldset>
+          <fieldset class="swatches">
+            <legend>Spust migawki</legend>
+            <label class="swatch"><input type="radio" name="shutter" value="miedz"><span class="swatch__dot"></span><span class="swatch__name">Miedź</span></label>
+            <label class="swatch"><input type="radio" name="shutter" value="chrom"><span class="swatch__dot"></span><span class="swatch__name">Chrom</span></label>
+            <label class="swatch"><input type="radio" name="shutter" value="czerwien"><span class="swatch__dot"></span><span class="swatch__name">Czerwień</span></label>
+            <label class="swatch"><input type="radio" name="shutter" value="czern"><span class="swatch__dot"></span><span class="swatch__name">Czerń</span></label>
+          </fieldset>
+          <div class="controls">
+            <button type="button" class="btn" data-action="download">Pobierz model 3D (GLB)</button>
+            <button type="button" class="btn btn--ghost" data-action="reset">Przywróć domyślne</button>
+          </div>
+          <p class="cfg-summary" aria-live="polite"></p>
+        </div>
+        <p class="no-js-note">Konfigurator wymaga JavaScriptu i WebGL. Domyślny wariant: korpus grafit, pasek karmel, spust miedziany.</p>
+      </div>
+    </section>
+
+    <section id="koniec" class="chapter chapter--finale" data-stage="koniec" aria-labelledby="end-title">
+      <div class="finale">
+        <h2 id="end-title" class="display display--finale">Trzydzieści sześć&nbsp;klatek.<br>Zero&nbsp;powtórek.</h2>
+        <div class="filmstrip" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <a href="#start" class="btn">Wróć na początek</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav aria-label="Stopka">
+      <a href="#obiektyw">Obiektyw</a>
+      <a href="#mechanizm">Mechanizm</a>
+      <a href="#specyfikacja">Specyfikacja</a>
+      <a href="#konfigurator">Konfigurator</a>
+    </nav>
+    <p><strong>Projekt koncepcyjny.</strong> Marka NOCTU i aparat NOCTU&nbsp;35 są fikcyjne; parametry służą prezentacji. Strona powstała z wykorzystaniem narzędzi AI.</p>
+    <p class="credits">Three.js (MIT) · fonty Fraunces i JetBrains Mono (SIL OFL 1.1)</p>
+  </footer>
+</body>
+</html>

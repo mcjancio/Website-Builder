@@ -85,6 +85,18 @@ Example row: `Lighthouse mobile ≥ 95 — NOT RUN (no live URL yet)`; `Keyboard
 - [ ] `dry_run` done before multi-file publish; existing site published with `expected_version`
 - [ ] `{{SITE_URL}}` placeholders all replaced with the URL returned by Hostilo (canonical, og:url, og:image, twitter:image, JSON-LD) — or listed as open items
 - [ ] No promise of `/robots.txt`, `/sitemap.xml` or sub-page URLs unless smoke-tested
+- [ ] Sub-pages (if any) published via `publish_files` at clean root addresses and each live URL opened; subpage edits did not resend `index.html`
+- [ ] `index_hold_until` / `noindex` from `get_site` reported to the user when present
+- [ ] Custom domain only on request: DNS records from `connect_domain` shown verbatim, `check_domain` after the user set them
+
+**SHOWCASE (mode `showcase` only — `showcase-3d.md`):**
+- [ ] Fictional product visibly labelled; no prices/offers/reviews/Product JSON-LD; no real brand imitated
+- [ ] Library vendored + pinned + licence file; no CDN; module-relative imports; no `.glb/.hdr/.wasm` in the delivery set
+- [ ] Fallback illustration visible without JS/WebGL; canvas labelled or `aria-hidden`; all information also in text
+- [ ] No scroll-jacking; reduced motion snaps poses and stops idle rotation; render loop stops when idle/hidden
+- [ ] Full-screen menu: focus moves in on open, trap, Escape from anywhere, `inert` page, focus returns
+- [ ] Configurator state persisted (URL + sessionStorage) and resettable; export (if any) downloads a valid file
+- [ ] `smoke_test.mjs` 0 FAIL (or NOT RUN stated) and screenshots inspected; JS gzip budget reported with the measured number
 - [ ] Two separate verifications reported: **stored** (`get_site` / API read-back) and **live** (public URL in a real browser; assets, nav, metadata, form). A real form submission only with the user's consent
 - [ ] No `hk_…` key in any output; `site_token` is not treated as a management key
 - [ ] Handoff mentions only what applies (`hostilo-deployment.md` §9): version history, plan limits relevant to the brief (sites, forms, custom domain, badge, 30-day Free inactivity), open items, unverified behaviours

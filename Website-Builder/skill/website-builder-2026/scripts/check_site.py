@@ -3,6 +3,8 @@
 
 Usage:  python scripts/check_site.py [--draft] <file-or-dir> [<file-or-dir> ...]
   --draft   placeholders ({{SITE_URL}}, {{HOSTILO_SITE_TOKEN}}, TODO...) are reported as WARN instead of FAIL
+A directory is treated as the delivery set: file types and Hostilo upload limits are checked too.
+Vendored libraries (libs/, vendor/, *.min.js) are scanned for secrets only.
 Exit code 1 when any FAIL is reported. This checks static properties only — it does NOT replace a browser test,
 Lighthouse or a screen-reader pass (report those as NOT RUN if you did not do them)."""
 import re, sys, pathlib
@@ -12,6 +14,16 @@ PLACEHOLDERS = [r"\{\{\s*[A-Z_]+\s*\}\}", r"\bFORM_ID\b", r"\bTODO\b", r"example
 SECRETS = [r"\bhk_[A-Za-z0-9]{8,}", r"\bsk-[A-Za-z0-9]{16,}", r"Bearer\s+[A-Za-z0-9._-]{16,}", r"\bAKIA[0-9A-Z]{16}\b"]
 SKIP_SCHEMES = ("http:", "https:", "mailto:", "tel:", "data:", "javascript:", "sms:", "//")
 INPUT_NO_LABEL = {"hidden", "submit", "button", "reset", "image"}
+# Hostilo upload types per the publish_files schema (2026-12-19): html, css, js, json, images, fonts, txt, md, xml, pdf
+ALLOWED_EXT = {".html", ".htm", ".css", ".js", ".mjs", ".json", ".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".svg", ".ico",
+               ".woff", ".woff2", ".ttf", ".otf", ".txt", ".md", ".xml", ".pdf"}
+LIMITS = {"files": 300, "file_mb": 10, "total_mb": 20, "single_html_mb": 5}
+MOTION = re.compile(r"@keyframes|animation\s*:|requestAnimationFrame|\.animate\(|scroll-behavior\s*:\s*smooth")
+
+
+def is_vendor(path):
+    parts = {x.lower() for x in path.parts}
+    return bool(parts & {"libs", "vendor", "node_modules"}) or path.name.lower().endswith(".min.js")
 
 
 class Page(HTMLParser):
@@ -21,6 +33,7 @@ class Page(HTMLParser):
         self.forms, self.cur_form, self.controls = [], None, []
         self.imgs_missing_size, self.lang, self.in_style, self.style_text, self.metas = [], None, False, [], []
         self._label_depth = 0
+        self.canvases, self.scripts, self.fallback = [], [], False
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -40,6 +53,9 @@ class Page(HTMLParser):
             if self.cur_form is not None: self.cur_form["inputs"].append((tag, t, a))
             if t not in INPUT_NO_LABEL:
                 self.controls.append((a, self._label_depth > 0))
+        if tag == "canvas": self.canvases.append(a)
+        if tag == "script" and a.get("src"): self.scripts.append(a["src"])
+        if "fallback" in (a.get("class") or "") + " " + (a.get("id") or "") or tag == "noscript": self.fallback = True
         if tag == "img":
             if not (a.get("width") and a.get("height")): self.imgs_missing_size.append(a.get("src", "?"))
         for key in ("src", "href", "poster", "data-src", "data-href"):
@@ -68,6 +84,13 @@ def check_file(path, root_dirs, draft, out):
     def rep(level, cid, msg): out.append((level, cid, f"{name}: {msg}"))
 
     # --- text-level checks (html, css, js)
+    if is_vendor(path):
+        for pat in SECRETS:
+            if re.search(pat, text): rep("FAIL", "C03-secret", f"possible secret matches /{pat}/")
+        return
+    if path.suffix.lower() in (".js", ".mjs"):
+        for m in re.finditer(r"""(?:import\s*\(?|from)\s*['"](https?:)?//([^'"/]+)""", text):
+            rep("WARN", "C12-cdn", f"module imported from {m.group(2)}: vendor a pinned copy under libs/ (CSP, privacy, stability)")
     for pat in PLACEHOLDERS:
         for m in re.finditer(pat, text, flags=re.I):
             rep("WARN" if draft else "FAIL", "C01-placeholder", f"leftover placeholder `{m.group(0)}`")
@@ -90,6 +113,15 @@ def check_file(path, root_dirs, draft, out):
     for tag, key, u in p.refs:
         check_ref(path, tag, key, u, root_dirs, rep)
     if not p.lang: rep("FAIL", "C06-lang", "<html lang> missing")
+    for s in p.scripts:
+        if re.match(r"(https?:)?//", s): rep("WARN", "C12-cdn", f"third-party script {s}: vendor a pinned copy or add it to the CSP knowingly")
+    for c in p.canvases:
+        if not (c.get("aria-label") or c.get("aria-labelledby") or c.get("aria-hidden") == "true"):
+            rep("FAIL", "C11-canvas-label", f"<canvas id={c.get('id')}> needs role=img + aria-label, or aria-hidden=true when text carries the content")
+    if p.canvases and not p.fallback:
+        rep("WARN", "C11-canvas-fallback", "canvas without a visible fallback (element with class/id 'fallback' or <noscript>) for no-JS/no-WebGL")
+    if re.search(r'\sstyle=["\']', text) and re.search(r"style-src[^;\"]*'self'", text) and "'unsafe-inline'" not in text:
+        rep("WARN", "C12-csp-inline-style", "style=\"…\" attributes are blocked by the page's CSP style-src; use classes")
     for i in p.dup_ids: rep("FAIL", "C05-dup-id", f"duplicate id `{i}`")
     for a in p.anchors:
         if a not in p.ids: rep("FAIL", "C05-anchor", f"#{a} has no target id")
@@ -126,7 +158,7 @@ def check_file(path, root_dirs, draft, out):
 
 def check_ref(path, tag, key, u, root_dirs, rep):
     u = u.strip()
-    if not u or "{{" in u or u.startswith("#") or u.startswith(SKIP_SCHEMES) or u.startswith("?"):
+    if not u or "{{" in u or u.startswith(("#", "%23")) or u.startswith(SKIP_SCHEMES) or u.startswith("?"):
         return
     if u.startswith("/"):
         if tag == "a":                          # navigation links to the site root/paths are not assets
@@ -151,11 +183,29 @@ def main(argv):
     files, roots = [], []
     for t in targets:
         if t.is_dir():
-            roots.append(t); files += [p for p in t.rglob("*") if p.suffix.lower() in (".html", ".htm", ".css", ".js")]
+            roots.append(t); files += [p for p in t.rglob("*") if p.suffix.lower() in (".html", ".htm", ".css", ".js", ".mjs")]
         elif t.exists(): files.append(t); roots.append(t.parent)
         else: print(f"FAIL C00-missing-input {t}: not found"); return 1
     out = []
     for f in sorted(set(files)): check_file(f, roots, draft, out)
+    # --- delivery-set checks
+    code = [f for f in set(files) if not is_vendor(f)]
+    texts = {f: f.read_text(encoding="utf-8", errors="replace") for f in code}
+    if any(MOTION.search(t) for t in texts.values()) and not any("prefers-reduced-motion" in t for t in texts.values()):
+        out.append(("FAIL", "C13-reduced-motion", "animation/motion found but no prefers-reduced-motion handling anywhere in the delivery set"))
+    for d in [t for t in targets if t.is_dir()]:
+        every = [p for p in d.rglob("*") if p.is_file() and not any(x.startswith(".") for x in p.relative_to(d).parts)]
+        for p in every:
+            if p.suffix.lower() not in ALLOWED_EXT:
+                out.append(("FAIL", "C14-filetype", f"{p}: type {p.suffix or '(none)'} is not accepted by Hostilo uploads (no .glb/.hdr/.wasm…; generate in JS or convert)"))
+            elif p.stat().st_size > LIMITS["file_mb"] * 2**20:
+                out.append(("FAIL", "C14-file-size", f"{p}: {p.stat().st_size / 2**20:.1f} MB > {LIMITS['file_mb']} MB per file"))
+        total = sum(p.stat().st_size for p in every)
+        if len(every) > LIMITS["files"]: out.append(("FAIL", "C14-file-count", f"{d}: {len(every)} files > {LIMITS['files']}"))
+        if total > LIMITS["total_mb"] * 2**20: out.append(("FAIL", "C14-total-size", f"{d}: {total / 2**20:.1f} MB > {LIMITS['total_mb']} MB total"))
+    for f in set(files):
+        if f.suffix.lower() in (".html", ".htm") and len(files) == 1 and f.stat().st_size > LIMITS["single_html_mb"] * 2**20:
+            out.append(("FAIL", "C14-single-file", f"{f}: single-file page over {LIMITS['single_html_mb']} MB"))
     for level, cid, msg in out: print(f"{level} {cid} {msg}")
     fails = sum(1 for o in out if o[0] == "FAIL"); warns = sum(1 for o in out if o[0] == "WARN")
     print(f"\nSUMMARY: {len(set(files))} file(s), {fails} FAIL, {warns} WARN"

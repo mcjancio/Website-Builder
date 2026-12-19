@@ -10,7 +10,7 @@ HERE = pathlib.Path(__file__).resolve().parent.parent          # Website-Builder
 REPO = HERE.parent                                              # repository root
 SKILL = HERE / "skill/website-builder-2026"
 REFS = SKILL / "references"
-ORDER = ["foundation-html-seo.md", "css-system.md", "javascript.md", "design-directions.md", "hostilo-deployment.md", "workflow.md", "qa-checklist.md"]
+ORDER = ["foundation-html-seo.md", "css-system.md", "javascript.md", "design-directions.md", "hostilo-deployment.md", "workflow.md", "qa-checklist.md", "showcase-3d.md"]
 FIXED_DATE = (2026, 10, 20, 0, 0, 0)
 
 # forbidden fragments and the only files where they may appear (as "obsolete / do not" statements)
@@ -48,7 +48,7 @@ def lint():
                 r = subprocess.run(["node", "--check", tmp], capture_output=True, text=True)
                 if r.returncode: problems.append(f"{f.name} js block {i}: syntax error: " + r.stderr[:200])
     master_text = compile_master()                                   # section numbers used by the ChatGPT instructions
-    for n in (1, 2, 11, 12, 13, 14, 15):
+    for n in (1, 2, 11, 12, 13, 14, 15, 17):
         if not re.search(rf"§{n}\.", master_text): problems.append(f"compiled master lacks section §{n}")
     return problems
 

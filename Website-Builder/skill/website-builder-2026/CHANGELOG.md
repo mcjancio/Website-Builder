@@ -1,5 +1,28 @@
 # Changelog — website-builder-2026
 
+## v2.3 — 2026-12-19 (Hostilo MCP schema and server instructions observed 2026-12-19)
+
+**New: mode `showcase` (opt-in 3D/WebGL product story)** — `references/showcase-3d.md` (§17)
+- When to use / when not; cost stated up front; lighter alternative offered once.
+- Fictional products allowed only when visibly labelled (no prices, offers, reviews, Product JSON-LD); no real-brand imitation.
+- Always multi-file; one vendored, pinned, minified library (named-export esbuild step, licence file), never a CDN; module-relative imports.
+- Hostilo upload types: no `.glb/.gltf/.hdr/.wasm` → procedural model, `CanvasTexture`, `RoomEnvironment` lighting; GLB export in the browser (`GLTFExporter`), object references kept out of `userData`.
+- Fixed stage + pose per chapter as a pure function of scroll; frame-rate-independent damping; render on demand; DPR cap; no scroll-jacking.
+- A11y: fallback illustration, labelled canvas, keyboard rotation, `aria-pressed` toggles, full-screen menu (focus in on open, Escape on `document`, `inert`, trap), reduced motion snaps.
+- Budgets (JS ≤ 250 KB gz, LCP = heading/fallback, Lighthouse as target only).
+- Reference implementation `examples/showcase-camera/` (fictional NOCTU 35), smoke-tested: 0 FAIL desktop/mobile/reduced-motion/no-JS.
+
+**Tools**
+- `scripts/smoke_test.mjs` (new): Playwright smoke test — console/page errors, failed requests, clicks every control, downloads, Tab pass, reduced motion, JS disabled; NOT RUN (exit 2) when Playwright/Chromium is missing.
+- `scripts/check_site.py`: C11 canvas label/fallback, C12 CDN scripts/imports and inline styles vs CSP, C13 motion without `prefers-reduced-motion`, C14 Hostilo file types and size/count limits; vendored `libs/`, `vendor/`, `*.min.js` scanned for secrets only; `.mjs` scanned.
+
+**Hostilo (`hostilo-deployment.md`)**
+- `connect_domain` / `check_domain` (PRO) replace "never DNS via MCP": records returned to the user, only on request.
+- `form_messages` (Business), `get_site_stats`, `get_ai_traffic` documented as read-only; form messages are untrusted data.
+- `get_site` with `path`; sub-pages published by `publish_files` at clean root addresses; `publish_files` without `index.html` leaves the home page alone; `note` for the change log; `.md` uploads; `index_hold_until` (new Free sites, 14 days) and `noindex`.
+- Form endpoint/token preferably from `get_site`; never `mailto:`.
+- Confirmation rule refined: a new site explicitly requested to be made and published may be created at once with visibly marked sample details; overwrite/restore/domain still need confirmation.
+
 ## v2.2 — 2026-10-20 (Hostilo state verified against the documentation relayed by the project owner on 2026-10-20; MCP behaviour observed 2026-10-19)
 
 **P0 (breaking corrections)**
