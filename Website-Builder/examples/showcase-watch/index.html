@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<!--
+  DESIGN PLAN (showcase mode)
+  Direction: Nocturnal haute horlogerie — midnight ink, rose-gold light, champagne paper, a little starlight
+  Palette: --ink #0b0f1a · --nocturne #141b2e · --rose #d9a688 · --champagne #efe3cc · --starlight #9fb0d0 · --garnet #a3324a
+  Type: Bodoni Moda (display, variable opsz/wght) + Hanken Grotesk (text) — 2 families
+  Signature element: a procedural skeleton watch with a live flying tourbillon whose hands show the visitor's own local time
+  CONCEPT: the brand ZORZA and the watch ZORZA Nº 1 are fictional.
+-->
+<html lang="pl" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ZORZA Nº 1 Tourbillon Volant — zegarek szkieletowy (projekt koncepcyjny)</title>
+  <meta name="description" content="ZORZA Nº 1 to fikcyjny zegarek szkieletowy z latającym tourbillonem. Interaktywna prezentacja 3D: klatka tourbillonu, mechanizm warstwa po warstwie, specyfikacja i konfigurator.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="{{SITE_URL}}/">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0f1a">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ZORZA Nº 1 Tourbillon Volant (koncept)">
+  <meta property="og:description" content="Fikcyjna manufaktura, prawdziwy ruch: obejrzyj latający tourbillon, rozłóż mechanizm na warstwy i skonfiguruj własny egzemplarz.">
+  <meta property="og:url" content="{{SITE_URL}}/">
+  <meta property="og:locale" content="pl_PL">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="preload" href="fonts/bodoni-moda-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="modulepreload" href="libs/three.bundle.min.js">
+  <script type="module" src="js/app.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", "@id": "{{SITE_URL}}/#website", "url": "{{SITE_URL}}/", "name": "ZORZA Nº 1 — projekt koncepcyjny", "inLanguage": "pl" },
+      { "@type": "WebPage", "@id": "{{SITE_URL}}/#webpage", "url": "{{SITE_URL}}/", "name": "ZORZA Nº 1 Tourbillon Volant — zegarek szkieletowy", "isPartOf": { "@id": "{{SITE_URL}}/#website" }, "inLanguage": "pl" }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Przejdź do treści</a>
+
+  <!-- Fixed 3D stage behind the story. The fallback illustration stays visible until WebGL renders its first frame. -->
+  <div class="stage">
+    <canvas id="stage-canvas" class="stage__canvas" tabindex="0" role="img"
+            aria-label="Model 3D zegarka ZORZA Nº 1 z obracającym się tourbillonem. Przeciągnij lub użyj strzałek, aby obrócić."></canvas>
+    <div class="stage__fallback" role="img" aria-label="Ilustracja zegarka ZORZA Nº 1 (wersja bez 3D)">
+      <svg viewBox="0 0 240 360" width="240" height="360" aria-hidden="true" focusable="false">
+        <rect x="78" y="0" width="84" height="110" rx="10" fill="#1b2540"/>
+        <rect x="78" y="250" width="84" height="110" rx="10" fill="#1b2540"/>
+        <rect x="203" y="168" width="20" height="24" rx="5" fill="#d9a688"/>
+        <circle cx="120" cy="180" r="100" fill="#141b2e" stroke="#d9a688" stroke-width="10"/>
+        <circle cx="120" cy="180" r="88" fill="none" stroke="#efe3cc" stroke-opacity=".25" stroke-width="16"/>
+        <g stroke="#efe3cc" stroke-width="3" stroke-linecap="round">
+          <path d="M120 98v12M120 250v12M38 180h12M190 180h12"/>
+        </g>
+        <circle cx="120" cy="138" r="28" fill="none" stroke="#9fb0d0" stroke-opacity=".6" stroke-width="3"/>
+        <circle cx="120" cy="225" r="34" fill="#0b0f1a" stroke="#d9a688" stroke-width="3"/>
+        <circle cx="120" cy="225" r="20" fill="none" stroke="#efe3cc" stroke-width="2"/>
+        <path d="M120 205v40M100 225h40" stroke="#d9a688" stroke-width="3"/>
+        <path d="M120 180l-34-32" stroke="#efe3cc" stroke-width="6" stroke-linecap="round"/>
+        <path d="M120 180l46-46" stroke="#efe3cc" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="120" cy="180" r="6" fill="#d9a688"/>
+      </svg>
+    </div>
+    <div class="stage__loader" aria-hidden="true"><span></span></div>
+  </div>
+
+  <header class="site-header">
+    <a href="#start" class="brand" aria-label="ZORZA — strona główna">
+      <svg class="brand__mark" viewBox="0 0 40 40" width="28" height="28" aria-hidden="true" focusable="false">
+        <circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 5v6M20 29v6M5 20h6M29 20h6" stroke="currentColor" stroke-width="2"/>
+        <circle cx="20" cy="26" r="5" fill="none" stroke="currentColor" stroke-width="2"/>
+        <path d="M20 20l-6-7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <span class="brand__word">ZORZA</span>
+    </a>
+    <nav class="quick-nav" aria-label="Szybki dostęp">
+      <a href="#konfigurator" class="btn btn--ghost">Konfigurator</a>
+      <button type="button" class="btn btn--menu" aria-expanded="false" aria-controls="menu" data-menu-open hidden>Menu</button>
+    </nav>
+  </header>
+
+  <!-- Full-screen menu: a plain list of links without JS (in the page flow); an overlay dialog with JS. -->
+  <div id="menu" class="menu" aria-labelledby="menu-title">
+    <div class="menu__inner">
+      <p id="menu-title" class="menu__eyebrow">Rozdziały</p>
+      <ol class="menu__list">
+        <li><a href="#start" data-preview="start"><span class="menu__no">I</span> Początek</a></li>
+        <li><a href="#tourbillon" data-preview="tourbillon"><span class="menu__no">II</span> Tourbillon</a></li>
+        <li><a href="#mechanizm" data-preview="mechanizm"><span class="menu__no">III</span> Mechanizm</a></li>
+        <li><a href="#specyfikacja" data-preview="specyfikacja"><span class="menu__no">IV</span> Specyfikacja</a></li>
+        <li><a href="#konfigurator" data-preview="konfigurator"><span class="menu__no">V</span> Konfigurator</a></li>
+        <li><a href="#koniec" data-preview="koniec"><span class="menu__no">VI</span> Epilog</a></li>
+      </ol>
+      <button type="button" class="btn btn--ghost menu__close" data-menu-close hidden>Zamknij</button>
+    </div>
+  </div>
+
+  <main id="main-content" class="story">
+    <section id="start" class="chapter chapter--hero" data-stage="start" aria-labelledby="hero-title">
+      <div class="panel">
+        <p class="eyebrow">Koncept · manufaktura ZORZA</p>
+        <h1 id="hero-title" class="display">ZORZA Nº&nbsp;1<span class="display__sub">Tourbillon Volant</span></h1>
+        <p class="lead">Zegarek szkieletowy z latającym tourbillonem: 184 części, które widać na wylot. Wskazówki modelu pokazują <strong>Twój czas lokalny</strong>, a klatka u&nbsp;dołu tarczy obraca się raz na minutę.</p>
+        <p class="concept-badge">Projekt koncepcyjny — zegarek nie istnieje i nie jest w sprzedaży.</p>
+        <fieldset class="swatches" data-js-only hidden>
+          <legend>Koperta</legend>
+          <label class="swatch"><input type="radio" name="hero-case" value="rose"><span class="swatch__dot"></span><span class="swatch__name">Różowe złoto</span></label>
+          <label class="swatch"><input type="radio" name="hero-case" value="platyna"><span class="swatch__dot"></span><span class="swatch__name">Platyna</span></label>
+          <label class="swatch"><input type="radio" name="hero-case" value="tytan"><span class="swatch__dot"></span><span class="swatch__name">Czarny tytan</span></label>
+          <label class="swatch"><input type="radio" name="hero-case" value="braz"><span class="swatch__dot"></span><span class="swatch__name">Brąz</span></label>
+        </fieldset>
+        <p class="hint" data-js-only hidden>Przeciągnij zegarek, aby go obrócić · strzałki na klawiaturze też działają</p>
+        <a href="#tourbillon" class="scroll-cue">Przewiń do serca mechanizmu</a>
+      </div>
+    </section>
+
+    <section id="tourbillon" class="chapter chapter--right" data-stage="tourbillon" aria-labelledby="tb-title">
+      <div class="panel">
+        <p class="eyebrow">II · Tourbillon</p>
+        <h2 id="tb-title" class="h2">Klatka, która kręci się raz na&nbsp;minutę</h2>
+        <p>Grawitacja ciągnie balans zawsze w tę samą stronę i odrobinę zaburza chód. Tourbillon zamyka balans, spiralę i wychwyt w obrotowej klatce: błędy z różnych położeń uśredniają się w każdej minucie.</p>
+        <p><em>Volant</em> — „latający” — bo klatka nie ma górnego mostka. Trzyma się tylko od spodu, więc wydaje się unosić nad mechanizmem.</p>
+        <div class="controls" data-js-only hidden>
+          <button type="button" class="btn" data-toggle="fast" aria-pressed="false">Przyspiesz czas ×10</button>
+        </div>
+        <dl class="specs specs--big">
+          <div><dt>Obrót klatki</dt><dd>60&nbsp;s</dd></div>
+          <div><dt>Częstotliwość</dt><dd>3&nbsp;Hz</dd></div>
+          <div><dt>Masa klatki</dt><dd>0,29&nbsp;g</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="mechanizm" class="chapter" data-stage="mechanizm" aria-labelledby="mech-title">
+      <div class="panel">
+        <p class="eyebrow">III · Mechanizm</p>
+        <h2 id="mech-title" class="h2">Siedem warstw światła</h2>
+        <ol class="steps">
+          <li><strong>Bęben.</strong> Sprężyna główna pod godziną 12 magazynuje energię na 72 godziny.</li>
+          <li><strong>Przekładnia.</strong> Koła ze złoconego mosiądzu oddają ją powoli, ząb po zębie.</li>
+          <li><strong>Tourbillon.</strong> Na końcu przekładni klatka dzieli czas na 21&nbsp;600 uderzeń na godzinę.</li>
+          <li><strong>Tarcza i szkła.</strong> Pierścień godzinowy i dwa szafiry — z przodu i od dekla.</li>
+        </ol>
+        <div class="controls" data-js-only hidden>
+          <button type="button" class="btn" data-toggle="explode" aria-pressed="false">Rozłóż mechanizm</button>
+          <button type="button" class="btn btn--ghost" data-action="wind">Naciągnij koronkę</button>
+        </div>
+        <p class="counter" data-js-only hidden>Rezerwa chodu: <output id="reserve" aria-live="polite">52&nbsp;h</output> / 72&nbsp;h</p>
+      </div>
+    </section>
+
+    <section id="specyfikacja" class="chapter chapter--right" data-stage="specyfikacja" aria-labelledby="spec-title">
+      <div class="panel panel--wide">
+        <p class="eyebrow">IV · Dokumentacja</p>
+        <h2 id="spec-title" class="h2">Specyfikacja</h2>
+        <div class="controls" data-js-only hidden>
+          <button type="button" class="btn" data-toggle="blueprint" aria-pressed="false">Rysunek techniczny</button>
+          <div class="segmented" role="group" aria-label="Widok">
+            <button type="button" class="btn btn--seg" data-view="front" aria-pressed="false">Tarcza</button>
+            <button type="button" class="btn btn--seg" data-view="side" aria-pressed="false">Bok</button>
+            <button type="button" class="btn btn--seg" data-view="back" aria-pressed="false">Dekiel</button>
+          </div>
+        </div>
+        <ul class="spec-list">
+          <li><button type="button" class="spec-item" data-part="tourbillon" aria-pressed="false"><span>Tourbillon</span><span>latający, 1&nbsp;obrót / 60&nbsp;s</span></button></li>
+          <li><button type="button" class="spec-item" data-part="barrel" aria-pressed="false"><span>Kaliber</span><span>Z-01, naciąg ręczny, 72&nbsp;h rezerwy</span></button></li>
+          <li><button type="button" class="spec-item" data-part="train" aria-pressed="false"><span>Przekładnia</span><span>184 części, 31 kamieni</span></button></li>
+          <li><button type="button" class="spec-item" data-part="case" aria-pressed="false"><span>Koperta</span><span>41&nbsp;× 11,2&nbsp;mm, 3&nbsp;bar</span></button></li>
+          <li><button type="button" class="spec-item" data-part="crystal" aria-pressed="false"><span>Szkła</span><span>szafirowe, przód i dekiel</span></button></li>
+          <li><button type="button" class="spec-item" data-part="crown" aria-pressed="false"><span>Koronka</span><span>ryflowana, naciąg i nastawianie</span></button></li>
+        </ul>
+        <p class="note">Wszystkie parametry są fikcyjne i służą prezentacji.</p>
+      </div>
+    </section>
+
+    <section id="konfigurator" class="chapter" data-stage="konfigurator" aria-labelledby="cfg-title">
+      <div class="panel">
+        <p class="eyebrow">V · Konfigurator</p>
+        <h2 id="cfg-title" class="h2">Twój egzemplarz</h2>
+        <div class="configurator" role="group" aria-labelledby="cfg-title" data-js-only hidden>
+          <fieldset class="swatches">
+            <legend>Koperta</legend>
+            <label class="swatch"><input type="radio" name="case" value="rose"><span class="swatch__dot"></span><span class="swatch__name">Różowe złoto</span></label>
+            <label class="swatch"><input type="radio" name="case" value="platyna"><span class="swatch__dot"></span><span class="swatch__name">Platyna</span></label>
+            <label class="swatch"><input type="radio" name="case" value="tytan"><span class="swatch__dot"></span><span class="swatch__name">Czarny tytan</span></label>
+            <label class="swatch"><input type="radio" name="case" value="braz"><span class="swatch__dot"></span><span class="swatch__name">Brąz</span></label>
+          </fieldset>
+          <fieldset class="swatches">
+            <legend>Tarcza i płyta</legend>
+            <label class="swatch"><input type="radio" name="dial" value="noc"><span class="swatch__dot"></span><span class="swatch__name">Noc</span></label>
+            <label class="swatch"><input type="radio" name="dial" value="awenturyn"><span class="swatch__dot"></span><span class="swatch__name">Awenturyn</span></label>
+            <label class="swatch"><input type="radio" name="dial" value="kosc"><span class="swatch__dot"></span><span class="swatch__name">Kość słoniowa</span></label>
+            <label class="swatch"><input type="radio" name="dial" value="malachit"><span class="swatch__dot"></span><span class="swatch__name">Malachit</span></label>
+          </fieldset>
+          <fieldset class="swatches">
+            <legend>Pasek</legend>
+            <label class="swatch"><input type="radio" name="strap" value="granat"><span class="swatch__dot"></span><span class="swatch__name">Granat</span></label>
+            <label class="swatch"><input type="radio" name="strap" value="czern"><span class="swatch__dot"></span><span class="swatch__name">Czerń</span></label>
+            <label class="swatch"><input type="radio" name="strap" value="koniak"><span class="swatch__dot"></span><span class="swatch__name">Koniak</span></label>
+            <label class="swatch"><input type="radio" name="strap" value="butelka"><span class="swatch__dot"></span><span class="swatch__name">Butelkowa zieleń</span></label>
+          </fieldset>
+          <div class="controls">
+            <button type="button" class="btn" data-action="download">Pobierz model 3D (GLB)</button>
+            <button type="button" class="btn btn--ghost" data-action="reset">Przywróć domyślne</button>
+          </div>
+          <p class="cfg-summary" aria-live="polite"></p>
+        </div>
+        <p class="no-js-note">Konfigurator wymaga JavaScriptu i WebGL. Wariant domyślny: koperta z różowego złota, tarcza „Noc”, granatowy pasek.</p>
+      </div>
+    </section>
+
+    <section id="koniec" class="chapter chapter--finale" data-stage="koniec" aria-labelledby="end-title">
+      <div class="finale">
+        <h2 id="end-title" class="display display--finale">Czas nie płynie.<br>Czas się&nbsp;obraca.</h2>
+        <div class="ticks" aria-hidden="true"></div>
+        <a href="#start" class="btn">Wróć na początek</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <nav aria-label="Stopka">
+      <a href="#tourbillon">Tourbillon</a>
+      <a href="#mechanizm">Mechanizm</a>
+      <a href="#specyfikacja">Specyfikacja</a>
+      <a href="#konfigurator">Konfigurator</a>
+    </nav>
+    <p><strong>Projekt koncepcyjny.</strong> Marka ZORZA i zegarek ZORZA&nbsp;Nº&nbsp;1 są fikcyjne; parametry służą prezentacji. Strona powstała z wykorzystaniem narzędzi AI.</p>
+    <p class="credits">Three.js (MIT) · fonty Bodoni Moda i Hanken Grotesk (SIL OFL 1.1)</p>
+  </footer>
+</body>
+</html>

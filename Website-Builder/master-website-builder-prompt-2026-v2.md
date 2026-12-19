@@ -2226,7 +2226,7 @@ Example row: `Lighthouse mobile ≥ 95 — NOT RUN (no live URL yet)`; `Keyboard
 
 Mode `showcase` is for pages whose **main point is an interactive 3D object**: a product story, a concept, a portfolio piece, an object the visitor turns, opens and configures. It is opt-in: use it only when the user asks for 3D/WebGL, a "premium product experience", a configurator or similar. A normal business page stays in `build`. All global rules still apply. The exceptions below are the only ones.
 
-Working reference: `examples/showcase-camera/` in the skill repository. It is a fictional 35 mm camera, "NOCTU 35": procedural Three.js model, scroll story, exploded lens, technical-drawing mode, configurator with GLB export, accessible full-screen menu, and an SVG fallback.
+Working reference: `examples/showcase-watch/` in the skill repository. It is a fictional skeleton watch, "ZORZA Nº 1 Tourbillon Volant": a procedural Three.js model (lathe case, extruded gears with crossed-out spokes, spiral springs, a flying tourbillon with an oscillating balance), hands showing the visitor's local time, a scroll story, a 9-layer exploded view, winding with a power-reserve indicator, a technical-drawing mode, a configurator with GLB export, an accessible full-screen menu and an SVG fallback.
 
 ---
 
@@ -2281,11 +2281,13 @@ cp node_modules/three/LICENSE libs/LICENSE-three.txt
 
 ### 4. Stage and story architecture
 
-- **One fixed `<canvas>`** behind the content (`position: fixed; inset: 0; z-index: 0`). The story sections scroll over it, and each chapter maps to a **pose**: camera position, model rotation, explode amount, door angle, highlight.
+- **One fixed `<canvas>`** behind the content (`position: fixed; inset: 0; z-index: 0`). The story sections scroll over it, and each chapter maps to a **pose**: camera position, model rotation, explode amount, highlight. Portrait screens get adapted poses (camera pulled back, object above the text); a close-up may need its own portrait value (`ny` in the reference) instead of the generic offset.
 - **State is a pure function** of scroll position + user toggles. Then scrolling up and down, deep links (`#mechanizm`) and resize all land in the same state. There are no timeline side-effects to undo.
 - **No scroll-jacking**: never `preventDefault` on wheel/touch, no forced snapping, and native scroll speed. Text panels must not sit over the model's focal area on mobile.
 - **Damping, not tweens**: `current += (target - current) * (1 - Math.exp(-dt * k))`, frame-rate independent. With reduced motion, snap (`k = Infinity`).
-- **Render on demand**: render only while values are still moving or the user drags. Stop when the tab is hidden (`visibilitychange`) and when the canvas is off-screen.
+- **Render on demand**: render only while values are still moving or the user drags. Stop when the tab is hidden (`visibilitychange`) and when the canvas is off-screen. Exception: when motion *is* the content (a running mechanism), animate continuously but throttle to ~30 fps while the camera is still, pause when hidden, and freeze it under reduced motion (information such as the time still updates, e.g. once a minute).
+- **Exploded views**: put each layer in its own `Group` with a base offset and an explode offset; hide parts that would cover the stack (straps) while exploded; pick a camera angle where the layers separate on screen (looking down the explode axis at ~20–30° elevation).
+- **Adaptive quality**: measure real frame gaps (rAF intervals, not CPU time around `render()`). If frames are slow, lower the pixel ratio step by step down to 1. If they are still slow, stop the continuous animation and snap the camera (like reduced motion). The page must stay responsive. A software renderer (SwiftShader in test sandboxes) is exactly such a slow device.
 - **Device budget**: `renderer.setPixelRatio(Math.min(devicePixelRatio, isNarrow ? 1.5 : 1.75))`, antialias on, shadows off or baked. Keep it to one light rig + environment.
 
 ```javascript
@@ -2335,7 +2337,7 @@ export { scrollTarget, damp };
 
 | Item | Budget |
 |---|---|
-| JS (engine + app), gzip | ≤ 250 KB (reference: ≈ 155 KB engine + ≈ 8 KB app) |
+| JS (engine + app), gzip | ≤ 250 KB (reference: ≈ 161 KB engine + ≈ 12 KB app) |
 | Fonts | ≤ 2 families, woff2, subset (latin + latin-ext) ≈ ≤ 130 KB |
 | First render | Hero text and fallback visible before JS; canvas fades in |
 | LCP element | The hero **heading** or fallback image, never the canvas |
@@ -2370,7 +2372,7 @@ Object and its real or fictional status · 3–6 story chapters (what should the
 - Fixed stage + pose per chapter as a pure function of scroll; frame-rate-independent damping; render on demand; DPR cap; no scroll-jacking.
 - A11y: fallback illustration, labelled canvas, keyboard rotation, `aria-pressed` toggles, full-screen menu (focus in on open, Escape on `document`, `inert`, trap), reduced motion snaps.
 - Budgets (JS ≤ 250 KB gz, LCP = heading/fallback, Lighthouse as target only).
-- Reference implementation `examples/showcase-camera/` (fictional NOCTU 35), smoke-tested: 0 FAIL desktop/mobile/reduced-motion/no-JS.
+- Reference implementation `examples/showcase-watch/` (fictional ZORZA Nº 1 Tourbillon Volant: procedural skeleton watch, live flying tourbillon, hands showing the visitor's local time, 9-layer exploded view, winding + power reserve, configurator with GLB export, adaptive quality that pauses the mechanism on slow GPUs), smoke-tested: 0 FAIL desktop/mobile/reduced-motion/no-JS. Replaces the earlier camera example.
 
 **Tools**
 - `scripts/smoke_test.mjs` (new): Playwright smoke test — console/page errors, failed requests, clicks every control, downloads, Tab pass, reduced motion, JS disabled; NOT RUN (exit 2) when Playwright/Chromium is missing.

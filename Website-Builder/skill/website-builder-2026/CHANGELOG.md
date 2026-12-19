@@ -10,7 +10,7 @@
 - Fixed stage + pose per chapter as a pure function of scroll; frame-rate-independent damping; render on demand; DPR cap; no scroll-jacking.
 - A11y: fallback illustration, labelled canvas, keyboard rotation, `aria-pressed` toggles, full-screen menu (focus in on open, Escape on `document`, `inert`, trap), reduced motion snaps.
 - Budgets (JS ≤ 250 KB gz, LCP = heading/fallback, Lighthouse as target only).
-- Reference implementation `examples/showcase-camera/` (fictional NOCTU 35), smoke-tested: 0 FAIL desktop/mobile/reduced-motion/no-JS.
+- Reference implementation `examples/showcase-watch/` (fictional ZORZA Nº 1 Tourbillon Volant: procedural skeleton watch, live flying tourbillon, hands showing the visitor's local time, 9-layer exploded view, winding + power reserve, configurator with GLB export, adaptive quality that pauses the mechanism on slow GPUs), smoke-tested: 0 FAIL desktop/mobile/reduced-motion/no-JS. Replaces the earlier camera example.
 
 **Tools**
 - `scripts/smoke_test.mjs` (new): Playwright smoke test — console/page errors, failed requests, clicks every control, downloads, Tab pass, reduced motion, JS disabled; NOT RUN (exit 2) when Playwright/Chromium is missing.

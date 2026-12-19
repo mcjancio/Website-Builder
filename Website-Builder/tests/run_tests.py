@@ -42,10 +42,10 @@ rc, out = with_fixture(good_html, extra={"model.glb": b"glTF" + bytes(64)})
 check("delivery set with .glb -> C14-filetype", rc == 1 and "C14-filetype" in out, out[-250:])
 rc, out = with_fixture(good_html, extra={"js/vendor.min.js": b"// TODO lorem ipsum example.com"})
 check("vendored *.min.js is not scanned for placeholders", rc == 0, out[-250:])
-showcase = root.parent / "examples/showcase-camera"
+showcase = root.parent / "examples/showcase-watch"
 if showcase.is_dir():
     rc, out = run("--draft", str(showcase))
-    check("examples/showcase-camera passes (--draft: only {{SITE_URL}} WARN)", rc == 0 and " 0 FAIL" in out, out[-400:])
+    check("examples/showcase-watch passes (--draft: only {{SITE_URL}} WARN)", rc == 0 and " 0 FAIL" in out, out[-400:])
 rc, out = with_fixture((fx / "bad/site-url-placeholder.html").read_text(), "--draft")
 check("--draft downgrades placeholders to WARN", rc == 0 and "WARN C01-placeholder" in out, out[-250:])
 sys.exit(1 if fail else 0)

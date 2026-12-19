@@ -15,7 +15,7 @@ Turns a short brief (or a guided 10-question interview) into a complete, self-co
 - **Findable** — classic SEO **and** AI Search (GEO/AEO): canonical, robots directives, full Open Graph/Twitter, and a JSON-LD schema pack (`Organization` + `WebSite` + `WebPage`, conditional `FAQPage` / `BreadcrumbList` / `BlogPosting` / `LocalBusiness`).
 - **Distinctive** — an anti-AI-slop ruleset plus a mandatory **industry → aesthetic mapping**, so a fintech site never looks like a bakery, and one "signature element" carries each design.
 - **Modern** — CSS `@layer` architecture, design tokens, container queries, View Transitions API, `color-scheme`-aware light/dark, `text-wrap: balance`.
-- **Deployable** — one `index.html`, no build step, static-safe forms (Hostilo contact form `api_form.php` with `site_token` + `_honey` honeypot, native POST), neutral AI note (no compliance claims). **v2.3 (2026-12-19):** opt-in mode `showcase` for 3D/WebGL product stories and configurators (`references/showcase-3d.md`, reference build `examples/showcase-camera/`), Playwright smoke test `scripts/smoke_test.mjs`, extended `check_site.py` (canvas, CDN, reduced motion, Hostilo file types/limits), new Hostilo MCP tools (domains, form messages, stats, AI traffic, sub-pages with clean URLs). **v2.2 (2026-10-20):** aligned with current Hostilo — contact forms via `api_form.php` (`site_token`, `_honey`), MCP vs REST publishing with explicit confirmation, 19 ready-made templates, `*.hostilo.page` URLs with `{{SITE_URL}}`, honest PASS/FAIL/NOT RUN QA, no-JS-safe nav, modes (build/edit/audit/deploy/repair). See `skill/website-builder-2026/CHANGELOG.md`.
+- **Deployable** — one `index.html`, no build step, static-safe forms (Hostilo contact form `api_form.php` with `site_token` + `_honey` honeypot, native POST), neutral AI note (no compliance claims). **v2.3 (2026-12-19):** opt-in mode `showcase` for 3D/WebGL product stories and configurators (`references/showcase-3d.md`, reference build `examples/showcase-watch/` — a fictional skeleton watch with a live flying tourbillon), Playwright smoke test `scripts/smoke_test.mjs`, extended `check_site.py` (canvas, CDN, reduced motion, Hostilo file types/limits), new Hostilo MCP tools (domains, form messages, stats, AI traffic, sub-pages with clean URLs). **v2.2 (2026-10-20):** aligned with current Hostilo — contact forms via `api_form.php` (`site_token`, `_honey`), MCP vs REST publishing with explicit confirmation, 19 ready-made templates, `*.hostilo.page` URLs with `{{SITE_URL}}`, honest PASS/FAIL/NOT RUN QA, no-JS-safe nav, modes (build/edit/audit/deploy/repair). See `skill/website-builder-2026/CHANGELOG.md`.
 
 ---
 
@@ -57,10 +57,10 @@ python3 tests/run_tests.py           # check_site.py regression tests
 Browser smoke test (needs `npm i -D playwright` in the folder you run it from; exits 2 = NOT RUN without it):
 
 ```bash
-node skill/website-builder-2026/scripts/smoke_test.mjs examples/showcase-camera --out /tmp/smoke
+node skill/website-builder-2026/scripts/smoke_test.mjs examples/showcase-watch --out /tmp/smoke
 ```
 
-Manual acceptance scenarios: `tests/scenarios.md`. Showcase reference: `examples/showcase-camera/` (fictional product, Three.js r187 vendored under MIT, fonts under OFL).
+Manual acceptance scenarios: `tests/scenarios.md`. Showcase reference: `examples/showcase-watch/` (fictional ZORZA Nº 1 tourbillon watch; Three.js r187 vendored under MIT, Bodoni Moda + Hanken Grotesk under OFL).
 
 ---
 
