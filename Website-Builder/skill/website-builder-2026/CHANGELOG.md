@@ -2,6 +2,8 @@
 
 ## v2.3 — 2026-12-19 (Hostilo MCP schema and server instructions observed 2026-12-19)
 
+**Hostilo live findings (demo published at zorza-tourbillon.hostilo.page):** Hostilo injects og:image, a Cloudflare beacon and (Free) an inline-styled badge — a strict meta CSP must allow them (§13 "Injected markup"); large multi-file sites go up via `import_zip` + `zip_url`.
+
 **New: mode `showcase` (opt-in 3D/WebGL product story)** — `references/showcase-3d.md` (§17)
 - When to use / when not; cost stated up front; lighter alternative offered once.
 - Fictional products allowed only when visibly labelled (no prices, offers, reviews, Product JSON-LD); no real-brand imitation.

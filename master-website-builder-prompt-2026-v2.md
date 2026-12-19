@@ -1639,6 +1639,7 @@ When the user picks *"match to industry"* (or gives no style preference), use th
 * **Interfaces:** (a) **MCP** (`https://hostilo.app/mcp`, OAuth 2.1 — no API key); (b) **REST** (header `Authorization: Bearer hk_...`, fields such as `site_name` when creating a site). Argument names differ between them.
 * **Safety:** every published page is scanned for phishing; sites can be `flagged`. Free sites may carry a "Powered by Hostilo" badge (removed on PRO).
 * **Stats:** Hostilo's own statistics use no cookies and store no IP addresses.
+* **Injected markup (observed live 2026-12-19):** the served page gets an `og:image` (`/_hostilo/og.jpg`) plus `twitter:card` in `<head>`, a Cloudflare Web Analytics beacon (`https://static.cloudflareinsights.com/beacon.min.js`) and, on Free, the "Powered by Hostilo" badge with an inline `<style>` and `style=""` attributes. Hostilo sends its own `frame-ancestors`/`object-src`/`base-uri` CSP header. A page-level `<meta>` CSP with `style-src 'self'` / `script-src 'self'` **breaks the badge styling and blocks the beacon** — so on Hostilo use `style-src 'self' 'unsafe-inline'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com` (keep your own code free of inline styles anyway). Never hide or remove the badge. Don't add your own `og:image` unless you have a real image (Hostilo generates one).
 * **Plans (see §9 for what to tell the user).**
 
 ## 2. Pick the delivery path first
@@ -1732,6 +1733,8 @@ Detect the interface: MCP tools (`list_sites`, `create_site`, `publish_files`…
 * Verify in two separate levels and report them separately: **(1) stored** — `get_site` / API read-back; **(2) live** — the public URL in a real browser (assets, navigation, metadata, form). A form test that sends a real message happens only with the user's consent.
 
 **deploy-mcp:** always read the **current tool schema** first; do not carry argument names over from REST. `list_sites` → new: `create_site` (`name` + `html`/`files`) · existing: `get_site` → keep its version → `update_site`/`publish_files` with `expected_version` (when the tool supports it). `dry_run` first for multi-file when supported. Stay under 60 calls/minute. Give the live URL afterwards and mention version history/restore.
+
+**Large multi-file sites (e.g. showcase with a ~600 KB vendored engine):** sending big files inline in `publish_files` is impractical. Build a ZIP with `index.html` at the archive root (replace `{{SITE_URL}}` first), put it at a public HTTPS URL the user controls (e.g. a public repo's raw URL) and call `import_zip` with `zip_url` (`dry_run` first for an existing site). Never put a private/secret URL or token in `zip_url`.
 
 **deploy-rest:** header `Authorization: Bearer hk_...` supplied by the user at runtime; use field names from the REST documentation (e.g. `site_name` on create); build request bodies with a real JSON serializer (never string-concatenate HTML into JSON).
 
@@ -2277,7 +2280,7 @@ cp node_modules/three/LICENSE libs/LICENSE-three.txt
   - textures: procedural `CanvasTexture` (noise, leather grain, film) or small WebP/AVIF images;
   - lighting: `RoomEnvironment` + `PMREMGenerator`, with no HDR file.
 - Self-host fonts (woff2 + licence). Max 2 families still applies.
-- CSP stays strict. `script-src 'self'`, `style-src 'self'`, `img-src 'self' data: blob:` (blob for downloads/textures). **No inline `style=""`**: state goes in classes or attribute selectors, e.g. swatch colour via `input[value="kobalt"] + .swatch__dot`.
+- CSP stays strict (on Hostilo relax only what the host injects: see §13 "Injected markup"). `script-src 'self'`, `style-src 'self'`, `img-src 'self' data: blob:` (blob for downloads/textures). **No inline `style=""`**: state goes in classes or attribute selectors, e.g. swatch colour via `input[value="kobalt"] + .swatch__dot`.
 
 ### 4. Stage and story architecture
 
@@ -2363,6 +2366,8 @@ Object and its real or fictional status · 3–6 story chapters (what should the
 # Changelog — website-builder-2026
 
 ## v2.3 — 2026-12-19 (Hostilo MCP schema and server instructions observed 2026-12-19)
+
+**Hostilo live findings (demo published at zorza-tourbillon.hostilo.page):** Hostilo injects og:image, a Cloudflare beacon and (Free) an inline-styled badge — a strict meta CSP must allow them (§13 "Injected markup"); large multi-file sites go up via `import_zip` + `zip_url`.
 
 **New: mode `showcase` (opt-in 3D/WebGL product story)** — `references/showcase-3d.md` (§17)
 - When to use / when not; cost stated up front; lighter alternative offered once.

@@ -55,7 +55,7 @@ cp node_modules/three/LICENSE libs/LICENSE-three.txt
   - textures: procedural `CanvasTexture` (noise, leather grain, film) or small WebP/AVIF images;
   - lighting: `RoomEnvironment` + `PMREMGenerator`, with no HDR file.
 - Self-host fonts (woff2 + licence). Max 2 families still applies.
-- CSP stays strict. `script-src 'self'`, `style-src 'self'`, `img-src 'self' data: blob:` (blob for downloads/textures). **No inline `style=""`**: state goes in classes or attribute selectors, e.g. swatch colour via `input[value="kobalt"] + .swatch__dot`.
+- CSP stays strict (on Hostilo relax only what the host injects: see §13 "Injected markup"). `script-src 'self'`, `style-src 'self'`, `img-src 'self' data: blob:` (blob for downloads/textures). **No inline `style=""`**: state goes in classes or attribute selectors, e.g. swatch colour via `input[value="kobalt"] + .swatch__dot`.
 
 ### 4. Stage and story architecture
 
