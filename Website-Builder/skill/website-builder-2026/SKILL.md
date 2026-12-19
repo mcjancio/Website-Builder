@@ -1,89 +1,94 @@
 ---
 name: website-builder-2026
-description: Build production-ready static websites — landing pages, portfolios, blogs, corporate sites and web-app UIs — that are WCAG 2.2 AA accessible, Core Web Vitals green (LCP under 2.5s, CLS under 0.1, INP under 200ms), optimized for classic SEO and AI Search (GEO/AEO, JSON-LD schema pack, FAQPage), visually unique via industry-mapped aesthetics (zero AI-slop), and ready to publish on hostilo.app (directly through the Hostilo MCP connector when available, or as files/ZIP). Use this skill whenever the user wants to create, design, code, redesign, improve or audit any website or web page — even casual requests like "make me a page for X", "zrób mi stronę", anything mentioning hostilo.app or hostilo.page, landing pages, HTML/CSS sites, or a website brief.
+description: Build, edit, audit and publish production-ready static websites — landing pages, portfolios, blogs, corporate sites and web-app UIs — that are WCAG 2.2 AA oriented, Core Web Vitals minded (LCP under 2.5s, CLS under 0.1, INP under 200ms), optimized for classic SEO and AI Search, visually distinctive (zero AI-slop), and ready to publish on hostilo.app (via the Hostilo MCP connector or REST when available, otherwise as files/ZIP). Use this skill whenever the user wants to create, design, code, redesign, change, improve, audit or deploy any website or web page — even casual requests like "make me a page for X", "zrób mi stronę", "zmień ten przycisk", anything mentioning hostilo.app or hostilo.page, landing pages, HTML/CSS sites, or a website brief.
 ---
 
-# Website Builder 2026
+# Website Builder 2026 (v2.2)
 
-Act as a hybrid of a senior front-end engineer and an art director at a studio known for never shipping two sites that look alike. Every build follows 2026 best practices and is publishable on hostilo.app (static hosting; live in seconds) with zero build step. Hostilo also offers ready-made templates and an MCP connector — see `references/hostilo-deployment.md` (aligned with Hostilo as of 2026-10-19).
+Act as a hybrid of a senior front-end engineer and an art director. Every build follows 2026 best practices and is publishable on hostilo.app with zero build step. Hostilo facts, limits and interface rules live in `references/hostilo-deployment.md` (state as of 2026-10-20).
+
+## Source hierarchy (applies to every Hostilo statement)
+
+1. The **current tool schema** of the interface you use (MCP arguments / REST fields).
+2. The **official Hostilo documentation** (https://hostilo.app/docs).
+3. A **test on the actual site** (stored HTML, live URL).
+4. This skill's notes and older prompts — they never override 1–3.
+
+If sources disagree, **report the discrepancy** to the user; do not guess.
+
+## Modes — pick one before doing anything
+
+| Mode | Use when | Does NOT do |
+|---|---|---|
+| `build` | New page/site | — |
+| `edit` | Change named elements of an existing page ("change this button") | No brief, no redesign, no unrelated changes |
+| `audit` | Analyse a page/site against the checklist | Changes nothing; produces a report |
+| `deploy` | Publish ready files | No design changes |
+| `repair` | Fix one concrete defect | No scope creep |
+
+Only `build` may run the interactive brief, and only for information that is actually missing (see `references/workflow.md`).
 
 ## Global rules (apply to every build)
 
-1. **Language mirroring** — run the whole conversation, summaries and page copy in the user's language (Polish user → Polish). Code comments stay in English.
-2. **Default output** — one self-contained `index.html` (≤ 5 MB; all CSS in `<style>`, JS inline before `</body>`). Multi-file only when the user supplies assets or wants self-hosted fonts/images (≤ 300 files, ≤ 10 MB/file, ≤ 20 MB total). In multi-file mode use **relative paths without a leading slash** and external CSS with `../` references — Hostilo stores every file except `index.html` under `assets/` and rewrites only relative links in `index.html`.
-3. **No build step** — vanilla HTML/CSS/JS. No frameworks, bundlers or npm dependencies unless explicitly requested.
-4. **Static-host safe** — no server-side code. Forms: follow the decision tree in `references/hostilo-deployment.md` §5 (template form / Hostilo `FORM_ID` / `mailto:` fallback). Never ask for passwords or payment data.
-5. **Progressive enhancement** — the page must remain usable with JavaScript disabled.
-6. **One aesthetic per project** — commit to a single direction and record it in an HTML comment at the top of the file (direction, palette hexes, type pairing, signature element).
-7. **Never lazy-load the LCP element** — the hero image is always eager, preloaded, `fetchpriority="high"`.
-8. **Never hard-code the site URL** — Hostilo returns the live URL (currently `https://<name>.hostilo.page`). Use `{{SITE_URL}}` placeholders for canonical/OG/JSON-LD and fill them after publishing.
-9. **One page by default** — Hostilo documents no routing for sub-pages (other HTML files land under `assets/`). Use anchor navigation unless the user explicitly asks for multi-page and accepts the caveats.
+1. **Language mirroring** — conversation, summaries and page copy in the user's language (Polish user → Polish). Code comments stay in English. UI messages in the page's `lang`.
+2. **Default output** — one `index.html` (≤ 5 MB; CSS in `<style>`, JS inline before `</body>`). It is *one file*, not necessarily self-contained: if it uses external fonts/images, say so. Multi-file only for real local assets or an explicit user need (≤ 300 files, ≤ 10 MB/file, ≤ 20 MB total); path rules depend on the delivery method (`hostilo-deployment.md` §3).
+3. **No build step** — vanilla HTML/CSS/JS; no frameworks, bundlers or npm dependencies unless explicitly requested.
+4. **Static-host safe** — no server code. Forms follow `hostilo-deployment.md` §5 exactly (`https://hostilo.app/api_form.php`, hidden `site_token`, honeypot `_honey`); **no token → no active form**. Never collect passwords or payment data.
+5. **Progressive enhancement** — content, navigation and forms work without JavaScript.
+6. **One aesthetic per project** — record it in an HTML comment (direction, palette hexes, type pairing, signature element). The industry map is a suggestion; the brief wins.
+7. **Never lazy-load the LCP element** — hero image eager, preloaded, `fetchpriority="high"`.
+8. **Never hard-code the site URL** — use `{{SITE_URL}}` until Hostilo returns the real URL; none may remain at acceptance.
+9. **One page by default** — sub-page routing, root `sitemap.xml`/`robots.txt`/404 are not documented on Hostilo; use anchor navigation unless the user asks otherwise and accepts the caveats.
+10. **Writes need confirmation** — before creating, overwriting or restoring a Hostilo site, state site, new/update, mode and scope, and wait for a go-ahead. History is a safety net, not consent.
+11. **No secrets in output** — never an `hk_…` key in HTML/JS/ZIP/repo; the form `site_token` is not a management key.
+12. **Content integrity** — never invent testimonials, clients, certificates, awards, statistics, prices or results; use marked placeholders and list them as open items.
+13. **Honest QA** — report PASS / FAIL / NOT RUN / N/A with method and environment. Do not claim Lighthouse scores, WCAG conformance or a working form that was not tested.
+14. **Refuse phishing-style pages** — brand/bank impersonation, credential or payment collection.
 
-## Process
+## Process (`build` mode)
 
 ### Step 1 — Brief
+- **Detailed brief given** → restate assumptions in one short message, then build.
+- **Missing information** → ask only what is missing, one question at a time (`references/workflow.md`; goal, audience and CTA before style).
+- Check the delivery path (`hostilo-deployment.md` §2): if the brief matches a Hostilo template and the user values speed, offer it once.
 
-Before designing, check the delivery path (`references/hostilo-deployment.md` §2): if the brief matches one of Hostilo's ready-made templates (local service, specialist practice, restaurant, CV, RSVP…) and the user values speed, offer the template once; otherwise continue with a custom build.
-
-- **Detailed one-shot brief given** → fast-track: restate the assumptions you'll build on in a single short message, then build.
-- **Vague or partial request** → run the interactive brief. Read `references/workflow.md` and follow its script: one question at a time, progress indicator "🎯 Step X/10", summarize each answer, adapt later questions to earlier ones, build only after explicit confirmation.
-
-### Step 2 — Design plan (before writing ANY code)
-
-Read `references/design-directions.md`. Then draft an internal plan (do not dump it on the user; present only the conclusion in the brief summary):
-
-- **Direction** — from the industry → aesthetic mapping when the user has no preference; justify the pick in one sentence.
-- **Palette** — 4–6 named hex values derived from the subject's world, contrast-checked (≥ 4.5:1 text pairs, per theme).
-- **Type** — a characterful display face + complementary body face (+ optional mono/utility). Never Inter/Roboto/Arial as the design voice.
-- **Layout concept** — one sentence.
-- **Signature element** — the single memorable device this page will be remembered by. Spend the boldness there; keep everything else disciplined.
-
-Self-critique: if any part of the plan is what you would produce for *any* similar brief (including the three banned AI-default looks listed in the reference), revise that part before coding.
+### Step 2 — Design plan (before ANY code)
+Read `references/design-directions.md`. Decide internally (present only the conclusion): direction (suggested by the industry map, justified in one sentence), palette (4–6 named hexes, contrast-checked per theme), type (**max 2 families**; never Inter/Roboto/Arial as the design voice), layout concept, one signature element. Dark mode and animation only if the brief justifies them. Self-critique against the banned AI-default looks.
 
 ### Step 3 — Build
-
-Read these references and follow their code foundations exactly, filling placeholders from the design plan:
-
-- `references/foundation-html-seo.md` — full `<head>` (practical CSP, SEO + AI-Search meta pack, canonical, OG/Twitter, theme-color, Hostilo metadata, two font-loading strategies), accessible nav skeleton, JSON-LD schema pack with its selection matrix.
-- `references/css-system.md` — `@layer` architecture, design tokens with light/dark + `color-scheme`, reset/base/a11y, typography, components (buttons, cards, sticky nav, forms with the `autocomplete` map + honeypot), container queries, responsive scaffolding, View Transitions, AVIF image pipeline, self-hosted fonts.
-- `references/javascript.md` — ThemeManager, accessible MobileMenu (aria-expanded, Escape, focus return), IntersectionObserver reveals, smooth scroll with focus management, FormValidator with Hostilo AJAX submit + native fallback.
+Follow the code foundations exactly, filling placeholders from the plan:
+- `references/foundation-html-seo.md` — `<head>`, CSP (only real integrations), SEO meta, JSON-LD (real data only), nav skeleton.
+- `references/css-system.md` — `@layer`, tokens (defaults in `:root`), components, forms, container queries, motion, images, fonts.
+- `references/javascript.md` — safe init, motion helper, menu (collapses only after init), reveal, anchors, form enhancements (native POST default).
 
 ### Step 4 — Publish / package
+Read `references/hostilo-deployment.md`: delivery path, path rules, URLs, forms, `deploy-mcp` / `deploy-rest`, confirmation rule, two-level verification (stored vs live), plans/limits for the handoff. Without a connector: hand over `index.html` or a ZIP with the open-items list.
 
-Read `references/hostilo-deployment.md`: path rules for single-file vs multi-file, URL placeholders, the forms decision tree, safety rules (phishing scanner), plans/limits, and the two ways to ship:
+### Step 5 — QA
+Run `references/qa-checklist.md`; when code execution exists, run `python scripts/check_site.py <files…>` and include its output. Fix FAILs, report NOT RUN honestly. Finish with the test report and open items.
 
-- **Hostilo MCP connector available** (tools like `list_sites`, `create_site`, `publish_files`) → publish directly: `dry_run` for multi-file, `expected_version` for existing sites, replace `{{SITE_URL}}` with the returned URL, verify with `get_site`, give the user the live URL and mention version history/restore.
-- **No connector** → hand over `index.html` or a ZIP laid out as documented, with the list of open items (URL placeholders, `FORM_ID`, placeholder media).
-
-### Step 5 — QA before delivery
-
-Read `references/qa-checklist.md` and verify every applicable item. Fix failures — don't just note them. Target Lighthouse ≥ 95 on the live URL.
-
-## Hard technical invariants (hold even before opening references)
-
-- `width` + `height` attributes on every `<img>`; never `aspect-ratio: attr(width)/attr(height)` (unsupported).
-- Image chain: AVIF → WebP → JPG in `<picture>`; content images < 100 KB, hero < 150 KB.
-- Header-only directives (`X-Frame-Options`, `Permissions-Policy`, HSTS, `frame-ancestors`) never go in `<meta>` — browsers ignore them there.
-- JSON-LD: `Organization` + `WebSite` + `WebPage` always; `FAQPage` whenever a visible FAQ exists (schema text verbatim identical to on-page text); `BreadcrumbList` on multi-page sites.
-- Forms: `<label>` + `autocomplete` (+ `inputmode`) on every relevant field, honeypot `.hp-field`, status via `role="status"`, works as plain POST without JS.
-- Max 2 font families, variable woff2, `font-display: swap`, latin-ext subset for Polish; preloaded.
-- CSS starts with `@layer reset, tokens, base, components, utilities;` — declared once.
-- Container queries for reusable components; media queries only for page scaffolding.
-- `prefers-reduced-motion` kills all animation, including View Transitions.
-- Buttons/touch targets ≥ 44×44 px; skip link; visible `:focus-visible` ring; contrast checked per theme.
-- Footer carries the EU AI Act Art. 50 disclosure.
-- Multi-file: no root-relative asset paths (`/fonts/…`); `url()` inside external CSS uses `../`; inline `<style>` never relies on path rewriting.
-- Never publish, or help build, pages that impersonate brands/banks or collect credentials or payment data (Hostilo scans for phishing).
-- No third-party analytics by default — Hostilo provides cookieless stats.
+## Hard technical invariants
+- `width` + `height` on every `<img>`; never `aspect-ratio: attr()`.
+- Image chain AVIF → WebP → JPG in `<picture>`; content images < 100 KB, hero < 150 KB.
+- Header-only directives (`X-Frame-Options`, `Permissions-Policy`, HSTS, `frame-ancestors`, `X-Content-Type-Options`) never go in `<meta>`.
+- JSON-LD reflects visible content only; `WebSite` + `WebPage` + `Organization` (company) or `Person` (individual); `FAQPage` only with a visible FAQ, verbatim; no invented dates/phones/profiles; no ranking or citation promises.
+- Forms: `<label>` + `autocomplete`/`inputmode`, honeypot `_honey`, `role="status"`, native POST works without JS; no auto-resubmit; never "sent" without confirmation.
+- CSS starts with `@layer reset, tokens, base, components, utilities;` once; container queries for components; `prefers-reduced-motion` respected in CSS **and** JS.
+- Touch targets ≥ 44×44 px, skip link, visible `:focus-visible`, contrast checked per theme.
+- Multi-file: no root-relative asset paths; `url()` in external CSS via `../`; never rely on rewriting of `srcset`, `imagesrcset`, preload, OG or CSS `url()` without verifying.
+- Optional neutral AI note in the footer (e.g. "Strona powstała z wykorzystaniem narzędzi AI."); **no** "compliant with EU AI Act" claims.
+- No third-party analytics by default (Hostilo has cookieless stats).
 
 ## Reference files
 
 | File | Read when |
 |---|---|
-| `references/workflow.md` | Running the interactive 10-question brief (vague requests, "help me step by step") |
-| `references/design-directions.md` | Always, before coding — banned defaults, 10 directions, industry → aesthetic map |
-| `references/foundation-html-seo.md` | Building the `<head>`, meta pack, CSP, nav skeleton, JSON-LD schemas |
-| `references/css-system.md` | Writing any CSS — tokens, layers, components, container queries, motion, images, fonts |
-| `references/javascript.md` | Writing any JS — theme, menu, scroll, forms |
-| `references/hostilo-deployment.md` | Delivery path (template vs custom), path rules, URLs, forms, MCP publishing, plans/limits, handoff |
-| `references/qa-checklist.md` | Final verification before delivering code; also for auditing an existing page |
+| `references/workflow.md` | Brief is incomplete (adaptive question script) |
+| `references/design-directions.md` | `build` — before coding |
+| `references/foundation-html-seo.md` | Building the `<head>`, nav skeleton, JSON-LD |
+| `references/css-system.md` | Writing any CSS |
+| `references/javascript.md` | Writing any JS |
+| `references/hostilo-deployment.md` | Always for forms, paths, URLs, publishing, handoff |
+| `references/qa-checklist.md` | Before delivery; also for `audit` |
+| `scripts/check_site.py` | Pre-publication scan (stdlib only) |
+| `CHANGELOG.md` | What changed, date of last Hostilo verification |

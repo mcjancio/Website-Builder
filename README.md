@@ -15,7 +15,7 @@ Turns a short brief (or a guided 10-question interview) into a complete, self-co
 - **Findable** — classic SEO **and** AI Search (GEO/AEO): canonical, robots directives, full Open Graph/Twitter, and a JSON-LD schema pack (`Organization` + `WebSite` + `WebPage`, conditional `FAQPage` / `BreadcrumbList` / `BlogPosting` / `LocalBusiness`).
 - **Distinctive** — an anti-AI-slop ruleset plus a mandatory **industry → aesthetic mapping**, so a fintech site never looks like a bakery, and one "signature element" carries each design.
 - **Modern** — CSS `@layer` architecture, design tokens, container queries, View Transitions API, `color-scheme`-aware light/dark, `text-wrap: balance`.
-- **Deployable** — one `index.html`, no build step, static-safe forms (template form / Hostilo `FORM_ID` / `mailto:` fallback + honeypot + AJAX with native-POST fallback), EU AI Act Art. 50 disclosure. **v2.1 (2026-10-19):** aligned with current Hostilo — MCP connector publishing, 19 ready-made templates, `*.hostilo.page` URLs with `{{SITE_URL}}` placeholders, `assets/`-safe relative paths, Free/PRO limits, phishing-scanner rules (see `references/hostilo-deployment.md`).
+- **Deployable** — one `index.html`, no build step, static-safe forms (Hostilo contact form `api_form.php` with `site_token` + `_honey` honeypot, native POST), EU AI Act Art. 50 disclosure. **v2.2 (2026-10-20):** aligned with current Hostilo — contact forms via `api_form.php` (`site_token`, `_honey`), MCP vs REST publishing with explicit confirmation, 19 ready-made templates, `*.hostilo.page` URLs with `{{SITE_URL}}`, honest PASS/FAIL/NOT RUN QA, no-JS-safe nav, modes (build/edit/audit/deploy/repair). See `skill/website-builder-2026/CHANGELOG.md`.
 
 ---
 
@@ -44,6 +44,20 @@ Website-Builder/
 
 ---
 
+## Development
+
+Single source of truth: `Website-Builder/skill/website-builder-2026/`. The `.skill` archive and `master-website-builder-prompt-2026-v2.md` are **generated** (run from the `Website-Builder/` folder):
+
+```bash
+python3 tools/build_dist.py          # lint + regenerate
+python3 tools/build_dist.py --check  # fail on drift
+python3 tests/run_tests.py           # check_site.py regression tests
+```
+
+Manual acceptance scenarios: `tests/scenarios.md`.
+
+---
+
 ## Install
 
 ### Claude
@@ -63,7 +77,7 @@ Once installed it auto-triggers on any website request ("make me a landing page�
 
 Follow [`chatgpt/custom-gpt-website-builder.md`](chatgpt/custom-gpt-website-builder.md):
 
-1. **Create a GPT → Configure**, paste the Instructions block (≈8.0k chars — just under the 8k limit).
+1. **Create a GPT → Configure**, paste the Instructions block (≈5.8k chars, under the 8k limit).
 2. Upload `master-website-builder-prompt-2026-v2.md` as **Knowledge**.
 3. Enable **Canvas**; save.
 

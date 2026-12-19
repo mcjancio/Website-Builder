@@ -4,7 +4,7 @@
 
 ```html
 <!DOCTYPE html>
-<html lang="en" dir="ltr"> <!-- lang MUST match page language: "pl" for Polish -->
+<html lang="en" dir="ltr" data-theme="light"> <!-- lang MUST match page language: "pl" for Polish. data-theme is static so colours exist without JS. -->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -15,14 +15,15 @@
   <meta name="theme-color" content="#0B0F19" media="(prefers-color-scheme: dark)">
 
   <!-- ============ SECURITY: PRACTICAL CSP (v2.0) ============
-       Works out-of-the-box with GA4, GTM, Cloudflare Insights, YouTube,
-       Vimeo, Stripe, Calendly, HubSpot, Tidio. Tighten `https:` to an
-       explicit domain allow-list once the project's third parties are known.
+       DEFAULT for a Hostilo page: only what the page really uses. Hostilo has
+       its own cookieless stats, so NO analytics/tag-manager hosts by default.
+       Replace the broad `https:` sources below with an explicit allow-list of
+       the integrations actually present (e.g. a video or payment embed), and
+       add `https://hostilo.app` to form-action only for the Hostilo form.
        NOTE: X-Frame-Options, frame-ancestors and HSTS work ONLY as HTTP
        headers (browsers IGNORE them in <meta>) — Hostilo is documented to set
        them at the platform level (not re-verified). Never put them in HTML. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self' https:; upgrade-insecure-requests">
-  <meta http-equiv="X-Content-Type-Options" content="nosniff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https:; font-src 'self' data: https:; connect-src 'self' https:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self' https://hostilo.app; upgrade-insecure-requests">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <!-- ============ SEO CORE ============ -->
@@ -128,10 +129,9 @@
   <footer>
     <!-- links, contact, copyright -->
 
-    <!-- EU AI Act, Article 50 disclosure -->
-    <div class="ai-disclosure">
-      ⚠️ Parts of this content may be AI-generated. Verify before use. Compliant with EU AI Act Art. 50.
-    </div>
+    <!-- OPTIONAL neutral AI note (Hostilo recommends one). Localise to the page language. No compliance claims. -->
+    <p class="ai-note">This site was created with the help of AI tools.</p>
+    <!-- PL: Strona powstała z wykorzystaniem narzędzi AI. -->
   </footer>
 
   <!-- JSON-LD Schema Pack — see §2 -->
@@ -148,8 +148,9 @@
 - `dir="ltr"` added; switch to `rtl` for Arabic/Hebrew builds.
 - `role="banner"` / `role="main"` / `role="contentinfo"` removed — redundant on top-level `<header>/<main>/<footer>` (implicit landmarks).
 - The old `default-src 'self'`-only CSP was replaced: it instantly broke GA4, GTM, YouTube, Stripe, Calendly and Cloudflare Insights on real deployments.
-- Invalid `<meta http-equiv="X-Frame-Options">` and `Permissions-Policy` metas removed — header-only directives, silently ignored in `<meta>`; the hosting platform sets them.
-- Optional for multi-page sites: publish `/llms.txt` (plain-text site map for AI crawlers) next to `robots.txt` and `sitemap.xml`.
+- Invalid `<meta http-equiv="X-Frame-Options">` and `Permissions-Policy` metas removed — header-only directives, silently ignored in `<meta>`.
+- `X-Content-Type-Options` also removed from `<meta>` (header-only). Do not state which HTTP headers the platform sends unless they were checked on the live site.
+- No `/llms.txt`, `/robots.txt` or `/sitemap.xml` promises on Hostilo: files other than `index.html` are stored under `assets/` (see `hostilo-deployment.md` §3).
 
 ### §2. JSON-LD SCHEMA PACK (v2.0)
 
@@ -157,7 +158,8 @@
 
 | Page situation | Required schemas |
 |---|---|
-| Every page (always) | `Organization` + `WebSite` + `WebPage` (in one `@graph`) |
+| Every page (always) | `WebSite` + `WebPage` + the publisher entity: **`Organization`** for a company/studio, **`Person`** for an individual (freelancer, CV/portfolio), `LocalBusiness` subtype when a physical business with real address/hours (in one `@graph`) |
+| Dates | `datePublished`/`dateModified` only when real and visible on the page; never invent them |
 | Page contains an FAQ section | + `FAQPage` |
 | Multi-page site / subpage | + `BreadcrumbList` |
 | Blog post / article | + `BlogPosting` (author, datePublished, dateModified, image) |
@@ -165,7 +167,7 @@
 | E-commerce product page | + `Product` (offers, price, priceCurrency, availability) |
 | Service page | + `Service` |
 
-**Base pack (always present):**
+**Base pack (always present).** Add `sameAs` (real profile URLs), `contactPoint`/`telephone`, `address`, `openingHoursSpecification` **only** with real data that is also visible on the page — never copy sample values. For an individual replace `Organization` with `Person` (`name`, `jobTitle`, `url`, `image`):
 
 ```html
 <script type="application/ld+json">
@@ -177,17 +179,7 @@
       "@id": "{{SITE_URL}}/#organization",
       "name": "[Company Name]",
       "url": "{{SITE_URL}}/",
-      "logo": { "@type": "ImageObject", "url": "{{SITE_URL}}/logo.png" },
-      "sameAs": [
-        "https://www.linkedin.com/company/example",
-        "https://x.com/example"
-      ],
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "telephone": "[+48 ...]",
-        "contactType": "customer service",
-        "availableLanguage": ["en", "pl"]
-      }
+      "logo": { "@type": "ImageObject", "url": "{{SITE_URL}}/logo.png" }
     },
     {
       "@type": "WebSite",
@@ -202,9 +194,7 @@
       "@id": "{{SITE_URL}}/#webpage",
       "url": "{{SITE_URL}}/",
       "name": "[Page Title]",
-      "isPartOf": { "@id": "{{SITE_URL}}/#website" },
-      "datePublished": "2026-01-15",
-      "dateModified": "2026-02-01"
+      "isPartOf": { "@id": "{{SITE_URL}}/#website" }
     }
   ]
 }
@@ -234,7 +224,7 @@
 </script>
 ```
 
-> ⚠️ **Rule:** FAQ text in the schema MUST match the visible on-page FAQ verbatim (Google penalizes mismatches). FAQ sections are the single highest-leverage AEO element — AI answer engines quote them directly.
+> ⚠️ **Rule:** FAQ text in the schema MUST match the visible on-page FAQ verbatim. Structured data must reflect visible content only. Do not promise rankings, rich results or citations by search/AI engines — none are guaranteed.
 
 **BreadcrumbList (multi-page sites only):**
 

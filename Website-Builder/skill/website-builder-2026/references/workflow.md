@@ -1,4 +1,4 @@
-# Interactive Brief Workflow (10 Steps)
+# Interactive Brief Workflow (adaptive; the 10-step script is a menu, not a requirement)
 
 ## 📝 §14. INTERACTIVE WORKFLOW — STEP BY STEP
 
@@ -6,13 +6,15 @@
 
 **When a user asks to create a website, start the interactive workflow:**
 
+0. **Choose the mode first** (see SKILL.md): `build` (new page) · `edit` (change named elements) · `audit` (analyse, no changes) · `deploy` (publish ready files) · `repair` (fix one defect). Only `build` — and only when information is missing — runs a brief. A request like "change this button" must NOT trigger the full brief or a redesign.
 1. **Mirror the user's language** for every question, summary and the final page copy
-2. Do not ask for the entire brief at once — ask **one question at a time**
-3. Show progress: "🎯 Step X/10"
-4. Summarize after each answer, then move on
-5. Adapt later questions to earlier answers
-6. After collecting everything — summarize, present the auto-selected design direction, ask for confirmation
-7. Only then start coding
+2. **Ask only for what is missing and cannot be inferred**; skip questions the user already answered. Typically 3–6 questions, never the entire list by reflex
+3. Fix **goal, audience and primary CTA before style** (Steps 3–5 first); style, colours and fonts come after
+4. Ask **one question at a time**; show progress as "🎯 Step X/N" where N is the number of questions you will actually ask
+5. Summarize after each answer, then move on; adapt later questions to earlier answers
+6. Before coding: summarize, present the suggested design direction (a suggestion, not a mandate) and ask for confirmation
+7. Never invent business facts, testimonials, certificates, clients or results — ask or use clearly marked placeholders
+8. Dark mode and animation are **optional**: offer them only when the brief justifies them
 
 ### WORKFLOW SCRIPT (copy-paste)
 
@@ -21,11 +23,11 @@ Hi! I'll help you create a professional website compliant with 2026 best
 practices (WCAG 2.2, Core Web Vitals, SEO + AI Search, EU AI Act) — ready
 to publish on hostilo.app (live in seconds).
 
-I'll ask 10 quick questions to understand your needs. Ready?
+I'll ask only what I still need to know (a few quick questions). Ready?
 
 ───────────────────────────────────────
 
-🎯 STEP 1/10: Page Type
+🎯 STEP 1/N: Page Type
 
 What kind of page do you want to create?
 
@@ -47,7 +49,7 @@ Great! [SUMMARY OF CHOICE]
 
 ───────────────────────────────────────
 
-🎯 STEP 2/10: Industry and Niche
+🎯 STEP 2/N: Industry and Niche
 
 What industry do you operate in? What will the site be about?
 
@@ -65,7 +67,7 @@ Understood: [SUMMARY OF INDUSTRY]
 
 ───────────────────────────────────────
 
-🎯 STEP 3/10: Target Audience
+🎯 STEP 3/N: Target Audience
 
 Who will visit your site? Think about: age range, profession/role,
 technical sophistication, what motivates them.
@@ -80,7 +82,7 @@ Okay, I understand your audience: [SUMMARY]
 
 ───────────────────────────────────────
 
-🎯 STEP 4/10: Business Goal
+🎯 STEP 4/N: Business Goal
 
 What should this page achieve? What is the main conversion?
 
@@ -98,7 +100,7 @@ Goal: [SUMMARY OF GOAL]
 
 ───────────────────────────────────────
 
-🎯 STEP 5/10: Call-to-Action (CTA)
+🎯 STEP 5/N: Call-to-Action (CTA)
 
 What should the MAIN button say?
 
@@ -115,7 +117,7 @@ CTA: "[CTA TEXT]" — great!
 
 ───────────────────────────────────────
 
-🎯 STEP 6/10: Page Sections
+🎯 STEP 6/N: Page Sections
 
 Which sections do you want? Check all that apply (or say "standard"):
 
@@ -143,7 +145,7 @@ Sections: [LIST OF SECTIONS]
 
 ───────────────────────────────────────
 
-🎯 STEP 7/10: Aesthetic Style
+🎯 STEP 7/N: Aesthetic Style
 
 What vibe should the page have?
 
@@ -169,7 +171,7 @@ Style: [SELECTED AESTHETIC] — [1-sentence justification tied to the industry]
 
 ───────────────────────────────────────
 
-🎯 STEP 8/10: Brand Colors
+🎯 STEP 8/N: Brand Colors
 
 Do you already have brand colors?
 
@@ -191,7 +193,7 @@ Colors: [PALETTE SUMMARY]
 
 ───────────────────────────────────────
 
-🎯 STEP 9/10: Fonts (optional)
+🎯 STEP 9/N: Fonts (optional)
 
 Do you have preferred fonts?
 
@@ -210,14 +212,14 @@ Fonts: [SUMMARY]
 
 ───────────────────────────────────────
 
-🎯 STEP 10/10: Content & Extras
+🎯 STEP N/N: Content & Extras
 
 Last questions:
 
 1️⃣ Main heading (H1)? Example: "Build apps faster than ever"
 2️⃣ Subtitle (optional)? Example: "AI hosting that publishes in 30 seconds"
 3️⃣ Extras (optional): animations? dark mode toggle? contact form
-   (Hostilo's Free plan includes a working form)? video? integrations (Stripe, Calendly, Mailchimp)?
+   (Hostilo contact form — needs the site's token from site settings → Contact Forms)? video? integrations (Stripe, Calendly, Mailchimp)?
 4️⃣ Inspirations (optional): links to sites you like
 5️⃣ Deployment: (a) a ready-made Hostilo template (fastest, if one fits),
    (b) a custom single HTML file, or (c) multi-file with your fonts/images

@@ -118,7 +118,10 @@
     --focus-ring-offset: 2px;
   }
 
-  /* ── LIGHT THEME (default) ── */
+  /* ── LIGHT THEME (default) ──
+     `:root` is included on purpose: colours, typography and contrast must exist even if JS never
+     runs or <html> has no data-theme. The dark block below is added only when dark mode is justified by the brief. */
+  :root,
   [data-theme="light"] {
     color-scheme: light; /* v2.0: native inputs render light */
 
@@ -538,43 +541,31 @@
     padding-inline: var(--space-lg);
   }
 
-  .nav-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 44px;
-    min-height: 44px;
-    background: none;
-    border: 0;
-    cursor: pointer;
-  }
+  /* WORKS WITHOUT JS: by default the menu is a visible, wrapping list and the toggle is hidden.
+     Collapsing is enabled only after MobileMenu (§11) sets `js-nav` on <html>. */
+  .nav-toggle { display: none; align-items: center; justify-content: center;
+    min-width: 44px; min-height: 44px; background: none; border: 0; cursor: pointer; }
 
   .nav-menu {
-    display: none;
-    list-style: none;
-  }
-  .nav-menu.is-open {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    position: absolute;
-    inset: var(--header-height) 0 auto 0;
-    background: var(--color-bg-base);
-    padding: var(--space-lg);
-    box-shadow: var(--shadow-lg);
-    border-bottom: var(--border-width) solid var(--color-border-base);
+    display: flex; flex-wrap: wrap; align-items: center;
+    gap: var(--space-md) var(--space-lg);
+    list-style: none; margin: 0; padding: 0;
   }
 
-  body.menu-open { overflow: hidden; } /* mobile scroll lock */
-
-  @media (min-width: 768px) {
-    .nav-toggle { display: none; }
-    .nav-menu {
-      display: flex;
-      align-items: center;
-      gap: var(--space-lg);
-      position: static;
+  @media (max-width: 767.98px) {
+    .js-nav .nav-toggle { display: inline-flex; }
+    .js-nav .nav-menu { display: none; }
+    .js-nav .nav-menu.is-open {
+      display: flex; flex-direction: column; flex-wrap: nowrap; align-items: stretch;
+      gap: var(--space-md);
+      position: absolute;
+      inset: var(--header-height) 0 auto 0;
+      background: var(--color-bg-base);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-lg);
+      border-bottom: var(--border-width) solid var(--color-border-base);
     }
+    body.menu-open { overflow: hidden; } /* mobile scroll lock (set by JS only while open) */
   }
 }
 
@@ -629,11 +620,12 @@
 }
 ```
 
-**Form HTML — with `autocomplete` map (v2.0). `action` per `hostilo-deployment.md` §5 (template form / Hostilo `FORM_ID` / `action="#"` + TODO + `mailto:` fallback; endpoint pattern not re-verified 2026-10-19):**
+**Form HTML — Hostilo contact form (native POST) with `autocomplete` map. Endpoint, `site_token` and `_honey` per `hostilo-deployment.md` §5. No token → do NOT emit a form that looks active; show e-mail/phone links instead:**
 
 ```html
 <form id="contact-form" class="form"
-      action="https://hostilo.app/api/forms/FORM_ID" method="POST">
+      action="https://hostilo.app/api_form.php" method="POST">
+  <input type="hidden" name="site_token" value="{{HOSTILO_SITE_TOKEN}}">
 
   <div class="form-group">
     <label class="form-label" for="name">Full name<span class="required" aria-hidden="true">*</span></label>
@@ -645,13 +637,7 @@
     <label class="form-label" for="email">Email<span class="required" aria-hidden="true">*</span></label>
     <input class="form-input" type="email" id="email" name="email"
            required autocomplete="email" inputmode="email">
-    <span class="form-helper">We reply within 24 h.</span>
-  </div>
-
-  <div class="form-group">
-    <label class="form-label" for="company">Company</label>
-    <input class="form-input" type="text" id="company" name="company"
-           autocomplete="organization"> <!-- essential for B2B conversion -->
+    <span class="form-helper" id="email-help">We reply within 24 h.</span>
   </div>
 
   <div class="form-group">
@@ -665,10 +651,12 @@
     <textarea class="form-textarea" id="message" name="message" rows="5" required></textarea>
   </div>
 
-  <!-- Honeypot (spam protection on static forms) -->
+  <!-- Consent only when the owner's privacy notice exists; do not invent one -->
+
+  <!-- Honeypot — Hostilo field name is `_honey` -->
   <div class="hp-field" aria-hidden="true">
-    <label for="website">Website</label>
-    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+    <label for="contact-honey">Leave this field empty</label>
+    <input type="text" id="contact-honey" name="_honey" tabindex="-1" autocomplete="off">
   </div>
 
   <button class="btn btn-primary" type="submit">Send message</button>
@@ -844,20 +832,17 @@ Media queries answer *"how wide is the VIEWPORT?"* — container queries answer 
 }
 ```
 
-**Same-document (theme switch, tab change, gallery filtering) — feature-detected JS:**
+**Scroll reveal — content visible by default; hidden only while the JS observer is really running (`js-reveal` is set by `initReveal()` in §11):**
 
-```javascript
-function updateWithTransition(updateFn) {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!document.startViewTransition || reduced) {
-    updateFn();
-    return;
-  }
-  document.startViewTransition(updateFn);
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .js-reveal .animate-on-scroll { opacity: 0; transform: translateY(1rem);
+    transition: opacity var(--duration-slow) var(--ease-in-out), transform var(--duration-slow) var(--ease-in-out); }
+  .js-reveal .animate-on-scroll.is-visible { opacity: 1; transform: none; }
 }
-
-// Usage: updateWithTransition(() => themeManager.toggle());
 ```
+
+**Same-document (theme switch, tab change, gallery filtering):** use the single helper `Motion.withTransition(updateFn)` from §11 — it feature-detects, honours `prefers-reduced-motion` in JS and never nests transitions. Do not write a second helper.
 
 > Progressive enhancement by design: browsers without View Transitions simply swap instantly. Never gate functionality on it.
 

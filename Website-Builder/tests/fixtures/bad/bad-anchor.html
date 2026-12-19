@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pl" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fizjoterapia Warszawa</title>
+  <link rel="canonical" href="https://przyklad.hostilo.page/">
+  <link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Przejdź do treści</a>
+  <header><nav aria-label="Główna"><a href="/">Start</a> <a href="#nie-ma">Kontakt</a></nav></header>
+  <main id="main-content">
+    <img src="img/h.svg" width="1" height="1" alt="">
+    <section id="kontakt">
+      <form id="contact-form" action="https://hostilo.app/api_form.php" method="POST">
+        <input type="hidden" name="site_token" value="abc123tokenreal">
+        <div class="hp-field" aria-hidden="true"><label for="contact-honey">Pozostaw puste</label><input type="text" id="contact-honey" name="_honey" tabindex="-1" autocomplete="off"></div>
+        <label for="email">Adres e-mail</label><input type="email" id="email" name="email" autocomplete="email" required>
+        <label for="message">Wiadomość</label><textarea id="message" name="message" required></textarea>
+        <button type="submit">Wyślij</button>
+        <p class="form-status" role="status"></p>
+      </form>
+    </section>
+  </main>
+  <footer><p>Strona powstała z wykorzystaniem narzędzi AI. Zażółć gęślą jaźń.</p></footer>
+</body>
+</html>

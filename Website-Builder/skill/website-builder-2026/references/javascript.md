@@ -1,216 +1,242 @@
-# JavaScript Utilities: Theme, Accessible Nav, Observer, Smooth Scroll, Form Validator + Hostilo Submit
+# JavaScript Utilities: Safe Init, Motion, Theme, Accessible Nav, Reveal, Anchors, Form Enhancements
 
-### §11. JAVASCRIPT UTILITIES (v2.0)
+### §11. JAVASCRIPT UTILITIES (v2.2)
+
+Principles: **the page works without JavaScript** (content visible, nav reachable, forms submit natively); every module is initialised in isolation so one failure never disables another; `localStorage` may be unavailable; motion respects `prefers-reduced-motion` in JS as well as CSS.
 
 ```javascript
 // ============================================
-// THEME MANAGER (v2.0: color-scheme sync + view transition)
+// INFRA: safe storage · safe init · motion helper
+// ============================================
+const safeStorage = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* private mode / blocked */ } },
+};
+
+// One failing module must not break the others (theme error ≠ dead form).
+const safeInit = (name, fn) => {
+  try { return fn(); } catch (err) { console.error(`[init:${name}]`, err); return null; }
+};
+
+const Motion = {
+  reduced: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+  scrollBehavior: () => (Motion.reduced() ? 'auto' : 'smooth'),
+  _vtActive: false,
+  // Single View Transition helper (CSS §9 refers to it). Never nests transitions.
+  withTransition(updateFn) {
+    if (!document.startViewTransition || Motion.reduced() || Motion._vtActive) { updateFn(); return; }
+    Motion._vtActive = true;
+    const vt = document.startViewTransition(updateFn);
+    vt.finished.finally(() => { Motion._vtActive = false; });
+  },
+};
+
+// ============================================
+// THEME MANAGER — optional: add a toggle only when dark mode is justified by the brief
 // ============================================
 class ThemeManager {
   constructor() {
-    this.theme = localStorage.getItem('theme') ||
-      (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    this.mq = matchMedia('(prefers-color-scheme: dark)');
+    this.theme = safeStorage.get('theme') || (this.mq.matches ? 'dark' : 'light');
     this.apply();
-    // Follow OS changes until the user makes an explicit choice
-    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
-      if (!localStorage.getItem('theme')) {
-        this.theme = e.matches ? 'dark' : 'light';
-        this.apply();
-      }
+    this.mq.addEventListener('change', (e) => {          // follow OS until the user chooses
+      if (!safeStorage.get('theme')) { this.theme = e.matches ? 'dark' : 'light'; this.apply(); }
     });
   }
-
-  apply() {
-    // [data-theme] also flips `color-scheme` (§3), so native form
-    // controls, scrollbars and UA widgets follow automatically.
-    document.documentElement.setAttribute('data-theme', this.theme);
-  }
-
+  apply() { document.documentElement.setAttribute('data-theme', this.theme); } // also flips color-scheme (§3)
   toggle() {
-    const swap = () => {
+    Motion.withTransition(() => {
       this.theme = this.theme === 'light' ? 'dark' : 'light';
       this.apply();
-      localStorage.setItem('theme', this.theme);
-    };
-    document.startViewTransition ? document.startViewTransition(swap) : swap();
+      safeStorage.set('theme', this.theme);
+    });
   }
 }
-const themeManager = new ThemeManager();
 
 // ============================================
-// ACCESSIBLE MOBILE MENU (v2.0)
-// aria-expanded sync · Escape closes · closes on link click
+// ACCESSIBLE MOBILE MENU
+// The menu is collapsed by CSS ONLY after this controller adds `js-nav` to <html>.
+// Without JS (or if this fails) the links stay visible and usable.
 // ============================================
 class MobileMenu {
   constructor(toggleSel = '.nav-toggle', menuSel = '#primary-menu') {
     this.toggle = document.querySelector(toggleSel);
     this.menu = document.querySelector(menuSel);
-    if (!this.toggle || !this.menu) return;
+    if (!this.toggle || !this.menu) return;                // leave the static menu alone
+    this.desktop = matchMedia('(min-width: 768px)');
 
     this.toggle.addEventListener('click', () => this.set(!this.isOpen()));
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && this.isOpen()) {
-        this.set(false);
-        this.toggle.focus(); // return focus to the trigger (WCAG)
-      }
+      if (e.key === 'Escape' && this.isOpen()) { this.set(false); this.toggle.focus(); }
     });
-    this.menu.addEventListener('click', (e) => {
-      if (e.target.closest('a')) this.set(false);
-    });
+    this.menu.addEventListener('click', (e) => { if (e.target.closest('a')) this.set(false); });
+    this.desktop.addEventListener('change', () => this.set(false)); // reset when the viewport widens
+
+    this.set(false);
+    document.documentElement.classList.add('js-nav');      // last step: enable collapsing
   }
   isOpen() { return this.toggle.getAttribute('aria-expanded') === 'true'; }
   set(open) {
     this.toggle.setAttribute('aria-expanded', String(open));
     this.menu.classList.toggle('is-open', open);
-    document.body.classList.toggle('menu-open', open);
+    document.body.classList.toggle('menu-open', open && !this.desktop.matches);
   }
 }
-const mobileMenu = new MobileMenu();
 
 // ============================================
-// INTERSECTION OBSERVER (lazy scroll animations)
+// SCROLL REVEAL — content is visible by default.
+// `js-reveal` (which hides .animate-on-scroll) is added only when the observer is really running.
+// Use sparingly: one orchestrated moment beats scattered effects.
 // ============================================
-const observeElements = (selector, callback, options = {}) => {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        callback(entry.target);
-        observer.unobserve(entry.target);
-      }
+const initReveal = (selector = '.animate-on-scroll') => {
+  const items = document.querySelectorAll(selector);
+  if (!items.length || !('IntersectionObserver' in window) || Motion.reduced()) return; // stay visible
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.classList.add('is-visible'); io.unobserve(entry.target); }
     });
-  }, { threshold: 0.1, rootMargin: '0px 0px -100px 0px', ...options });
-
-  document.querySelectorAll(selector).forEach(el => observer.observe(el));
+  }, { threshold: 0.1, rootMargin: '0px 0px -100px 0px' });
+  document.documentElement.classList.add('js-reveal');
+  items.forEach((el) => io.observe(el));
 };
-observeElements('.animate-on-scroll', (el) => el.classList.add('is-visible'));
 
 // ============================================
-// SMOOTH SCROLL (v2.0: with focus management)
-// v1.0 scrolled visually but left keyboard/AT focus behind — fixed.
+// ANCHORS — safe target lookup, focus management, reduced motion
 // ============================================
-document.querySelectorAll('a[href^="#"]:not([href="#"])').forEach(anchor => {
-  anchor.addEventListener('click', function (e) {
-    const target = document.querySelector(this.getAttribute('href'));
+const initAnchors = () => {
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const hash = link.getAttribute('href');
+    if (hash === '#' || hash.length < 2) return;
+    let id;
+    try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);              // never querySelector(userHref)
     if (!target) return;
     e.preventDefault();
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    target.setAttribute('tabindex', '-1');
+    target.scrollIntoView({ behavior: Motion.scrollBehavior(), block: 'start' });
+    if (!target.hasAttribute('tabindex')) {                  // do not clobber an existing tabindex
+      target.setAttribute('tabindex', '-1');
+      target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
+    }
     target.focus({ preventScroll: true });
-    history.pushState(null, '', this.getAttribute('href'));
+    history.pushState(null, '', hash);
   });
-});
+};
 
 // ============================================
-// FORM VALIDATOR + HOSTILO AJAX SUBMIT (v2.0)
-// Progressive enhancement: falls back to native POST without JS.
+// FORM ENHANCEMENTS — native POST is the default (Hostilo form: §13.5)
+// - validates with the browser's ValidityState (checkbox, radio, pattern, min/max, optional fields)
+// - never fakes success, never auto-resubmits, keeps the user's input on error
+// - AJAX is OFF unless the form has data-ajax="true" (enable only after the endpoint's response
+//   format and CORS behaviour were confirmed)
 // ============================================
-class FormValidator {
-  constructor(formSelector) {
-    this.form = document.querySelector(formSelector);
-    if (!this.form) return;
-    this.status = this.form.querySelector('.form-status');
-    this.init();
-  }
+const FORM_I18N = {
+  en: { required: 'This field is required', email: 'Enter a valid e-mail address', pattern: 'Use the requested format',
+        tooShort: (n) => `Minimum ${n} characters`, tooLong: (n) => `Maximum ${n} characters`,
+        range: 'The value is out of the allowed range', invalid: 'Please check this field',
+        sending: 'Sending…', sent: 'Message sent.', failed: 'The message was not sent. Please try again or contact us directly.' },
+  pl: { required: 'To pole jest wymagane', email: 'Podaj poprawny adres e-mail', pattern: 'Użyj wymaganego formatu',
+        tooShort: (n) => `Minimum ${n} znaków`, tooLong: (n) => `Maksimum ${n} znaków`,
+        range: 'Wartość jest poza dozwolonym zakresem', invalid: 'Sprawdź to pole',
+        sending: 'Wysyłanie…', sent: 'Wiadomość wysłana.', failed: 'Nie wysłano wiadomości. Spróbuj ponownie lub skontaktuj się bezpośrednio.' },
+};
+const t = () => FORM_I18N[(document.documentElement.lang || 'en').slice(0, 2)] || FORM_I18N.en;
 
-  init() {
-    this.form.setAttribute('novalidate', ''); // we render nicer errors ourselves
-    this.form.addEventListener('submit', (e) => this.handleSubmit(e));
-    this.form.querySelectorAll('input, textarea, select').forEach(field => {
-      field.addEventListener('blur', () => this.validateField(field));
-      field.addEventListener('input', () => this.clearError(field));
+class FormEnhancer {
+  constructor(form) {
+    this.form = form;
+    this.status = form.querySelector('.form-status');
+    this.ajax = form.dataset.ajax === 'true';
+    this.form.setAttribute('novalidate', '');              // only to render accessible messages ourselves
+    this.form.addEventListener('submit', (e) => this.onSubmit(e));
+    this.fields().forEach((f) => {
+      f.addEventListener('blur', () => this.validate(f));
+      f.addEventListener('input', () => this.clear(f));
     });
   }
+  fields() { return [...this.form.elements].filter((f) => f.name && !f.closest('.hp-field') && f.type !== 'hidden' && f.type !== 'submit'); }
 
-  validateField(field) {
-    if (field.closest('.hp-field')) return true; // skip honeypot
-    const error = this.getError(field);
-    if (error) { this.showError(field, error); return false; }
-    this.clearError(field);
-    return true;
+  message(f) {
+    const v = f.validity, m = t();
+    if (v.valid) return null;
+    if (v.valueMissing) return m.required;
+    if (v.typeMismatch && f.type === 'email') return m.email;
+    if (v.patternMismatch) return f.title || m.pattern;
+    if (v.tooShort) return m.tooShort(f.minLength);
+    if (v.tooLong) return m.tooLong(f.maxLength);
+    if (v.rangeUnderflow || v.rangeOverflow || v.stepMismatch) return m.range;
+    return f.validationMessage || m.invalid;
   }
-
-  getError(field) {
-    if (field.hasAttribute('required') && !field.value.trim()) {
-      return 'This field is required';
+  validate(f) {
+    const msg = this.message(f);
+    msg ? this.show(f, msg) : this.clear(f);
+    return !msg;
+  }
+  errorEl(f) {
+    const holder = f.closest('.form-group') || f.parentElement;
+    let el = holder.querySelector('.form-error');
+    if (!el) {
+      el = document.createElement('span');
+      el.className = 'form-error';
+      el.id = `${f.id || f.name}-error`;
+      el.setAttribute('role', 'alert');
+      holder.appendChild(el);
     }
-    if (field.type === 'email' && field.value) {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!emailRegex.test(field.value)) return 'Please enter a valid email address';
-    }
-    if (field.hasAttribute('minlength')) {
-      const min = parseInt(field.getAttribute('minlength'), 10);
-      if (field.value.length < min) return `Minimum ${min} characters`;
-    }
-    return null;
+    return el;
   }
-
-  showError(field, message) {
-    const errorEl = field.parentElement.querySelector('.form-error') ||
-                    this.createErrorElement(field);
-    errorEl.textContent = message;
-    field.setAttribute('aria-invalid', 'true');
-    field.setAttribute('aria-describedby', errorEl.id);
+  show(f, msg) {
+    const el = this.errorEl(f);
+    el.textContent = msg;
+    f.setAttribute('aria-invalid', 'true');
+    const ids = new Set((f.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean)); // keep existing descriptions
+    ids.add(el.id);
+    f.setAttribute('aria-describedby', [...ids].join(' '));
   }
-
-  clearError(field) {
-    const errorEl = field.parentElement.querySelector('.form-error');
-    if (errorEl) errorEl.textContent = '';
-    field.removeAttribute('aria-invalid');
+  clear(f) {
+    const holder = f.closest('.form-group') || f.parentElement;
+    const el = holder.querySelector('.form-error');
+    if (el) el.textContent = '';
+    f.removeAttribute('aria-invalid');
   }
+  setStatus(text) { if (this.status) this.status.textContent = text; }
 
-  createErrorElement(field) {
-    const error = document.createElement('span');
-    error.className = 'form-error';
-    error.id = `error-${field.id || Math.random().toString(36).slice(2, 11)}`;
-    error.setAttribute('role', 'alert');
-    field.parentElement.appendChild(error);
-    return error;
-  }
+  async onSubmit(e) {
+    const bad = this.fields().filter((f) => !this.validate(f));
+    if (bad.length) { e.preventDefault(); bad[0].focus(); return; }
+    if (!this.ajax) return;                                // native POST: let the browser submit
 
-  setStatus(message) {
-    if (this.status) this.status.textContent = message; // role="status" announces it
-  }
-
-  async handleSubmit(e) {
     e.preventDefault();
-
-    let isValid = true;
-    this.form.querySelectorAll('input, textarea, select').forEach(field => {
-      if (!this.validateField(field)) isValid = false;
-    });
-    if (!isValid) {
-      this.form.querySelector('[aria-invalid="true"]')?.focus();
-      return;
-    }
-
-    // Honeypot filled → bot → silently pretend success
-    const hp = this.form.querySelector('.hp-field input');
-    if (hp && hp.value) { this.setStatus('✅ Message sent.'); this.form.reset(); return; }
-
     const btn = this.form.querySelector('[type="submit"]');
     btn.disabled = true;
-    this.setStatus('Sending…');
-
+    this.setStatus(t().sending);
     try {
-      const res = await fetch(this.form.action, {
-        method: 'POST',
-        body: new FormData(this.form),
-        headers: { 'Accept': 'application/json' }
-      });
+      const res = await fetch(this.form.action, { method: 'POST', body: new FormData(this.form) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      this.setStatus('✅ Message sent. We will get back to you shortly.');
+      this.setStatus(t().sent);
       this.form.reset();
     } catch (err) {
       console.error('Form submit failed:', err);
-      // Fallback: native submission still delivers the data
-      this.form.submit();
+      this.setStatus(t().failed);                          // keep input; NO automatic second POST
     } finally {
       btn.disabled = false;
     }
   }
 }
-const validator = new FormValidator('#contact-form');
+
+// ============================================
+// BOOT — each module isolated
+// ============================================
+safeInit('theme', () => { if (document.querySelector('[data-theme-toggle]')) window.themeManager = new ThemeManager(); });
+safeInit('menu', () => new MobileMenu());
+safeInit('reveal', () => initReveal());
+safeInit('anchors', () => initAnchors());
+safeInit('forms', () => document.querySelectorAll('form[data-enhance], #contact-form').forEach((f) => new FormEnhancer(f)));
 ```
 
----
+**Notes**
+- Theme toggle: add `data-theme-toggle` to a button and `onclick`-free binding (`button.addEventListener('click', () => themeManager.toggle())`) only if the brief justifies dark mode.
+- A form with a missing `site_token` must not be wired here as "working" — see `hostilo-deployment.md` §5.
+- Never render "sent" text without a real confirmation from the native response page or a confirmed AJAX response.
 
+---

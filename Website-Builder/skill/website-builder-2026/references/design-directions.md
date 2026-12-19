@@ -5,7 +5,7 @@
 ### CRITICAL RULES
 
 ❌ **NEVER USE:**
-- Inter, Roboto, Arial, system-font stacks as the design voice
+- Inter, Roboto, Arial, system-font stacks as the design voice (fine for UI/body only when the brief calls for neutrality)
 - Purple gradients on white backgrounds
 - Stock Tailwind colors (#3B82F6, #8B5CF6, #EC4899) as brand colors
 - Centered-everything layouts; uniform border-radius on every element
@@ -14,7 +14,6 @@
   1. Warm cream background (~#F4F1EA) + high-contrast serif + terracotta accent
   2. Near-black background + one acid-green or vermilion accent
   3. Broadsheet layout: hairline rules, zero radius, dense newspaper columns
-- The same aesthetic direction for two different industries (see mapping below)
 
 ✅ **ALWAYS USE:**
 - **Characterful fonts**: DM Serif Display, Playfair Display, Fraunces, Space Grotesk, Space Mono, JetBrains Mono, Crimson Pro, Libre Baskerville, Syne, Clash Display, Bricolage Grotesque…
@@ -37,9 +36,9 @@
 9. **Minimal Luxury** — refined, serif-led, premium restraint
 10. **Maximalist** — layered, colorful, experimental, decorative
 
-### 🗺️ INDUSTRY → AESTHETIC MAPPING (v2.0 — MANDATORY)
+### 🗺️ INDUSTRY → AESTHETIC MAPPING (v2.2 — a SUGGESTION, not a mandate)
 
-When the user picks *"match to industry"* (or gives no style preference), use this map. **Never reuse the same direction for two different industries.** Randomize *within* the mapped pair and vary palette temperature, radius scale and layout asymmetry so two sites from the same industry still differ.
+When the user picks *"match to industry"* (or gives no style preference), use this map as a starting point and justify the choice in one sentence. The user's brief, brand and content always win over the map. Vary palette temperature, radius scale and layout asymmetry so two sites from the same industry still differ; two industries sharing a direction is acceptable when the brief supports it.
 
 | Industry / niche | Primary direction | Alternative | Typography flavor |
 |---|---|---|---|
@@ -70,3 +69,7 @@ When the user picks *"match to industry"* (or gives no style preference), use th
 
 ---
 
+### ✍️ CONTENT & TYPE RULES (v2.2)
+- **Max 2 font families per project** (a mono face counts as one of the two). Variable woff2, `font-display: swap`, latin-ext for Polish.
+- Animation and dark mode are **optional**; add them only when the brief justifies them. `prefers-reduced-motion` is always respected.
+- **Never invent** testimonials, client names/logos, certificates, awards, statistics, prices or business results. Use visible placeholders (`[Opinia klienta — do uzupełnienia]`) and list them as open items.
