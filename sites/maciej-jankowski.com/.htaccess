@@ -16,11 +16,12 @@ ErrorDocument 404 /404.html
   RewriteRule ^meet/?$ /meeting/ [L,R=301]
   RewriteRule ^wp-sitemap.*\.xml$ /sitemap.xml [L,R=301]
   RewriteRule ^(feed|comments/feed)/?$ / [L,R=301]
+  RewriteRule ^author/ / [L,R=301]
   RewriteRule ^(wp-admin|wp-login\.php|xmlrpc\.php|wp-json)(/.*)?$ - [G,L]
 </IfModule>
 
 <IfModule mod_headers.c>
-  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  Header always set Strict-Transport-Security "max-age=31536000"
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
@@ -30,7 +31,7 @@ ErrorDocument 404 /404.html
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/html "access plus 0 seconds"
-  ExpiresByType text/css "access plus 1 month"
+  ExpiresByType text/css "access plus 1 day"
   ExpiresByType font/woff2 "access plus 1 year"
   ExpiresByType image/avif "access plus 1 year"
   ExpiresByType image/webp "access plus 1 year"
