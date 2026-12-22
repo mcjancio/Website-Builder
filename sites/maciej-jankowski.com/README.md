@@ -1,17 +1,14 @@
 # maciej-jankowski.com — wersja statyczna
 
-Statyczna wersja strony (wcześniej WordPress + Elementor). Zwykły HTML i CSS. Jedyny skrypt PHP wysyła formularz spotkań.
+Statyczna wersja strony (wcześniej WordPress + Elementor). Zwykły HTML i CSS, bez PHP i bez bazy.
 
 ## Struktura
 
 | Plik / katalog | Opis |
 |---|---|
-| `index.html` | Strona główna (biogram, LinkedIn, firmy i projekty, przycisk do formularza spotkań) |
-| `meeting/` | „Porozmawiajmy o współpracy” – formularz z propozycją terminu |
-| `kalendarz/` | Druga strona z kalendarzem Zencal (slug `lets-talk-about-your-business`), `noindex`, link pod formularzem |
-| `formularz.php` | Wysyłka formularza e-mailem (tylko wersja FTP) |
-| `formularz-ustawienia.php` | **Adres odbiorcy – do uzupełnienia przed wdrożeniem** |
-| `meet/` | Przekierowanie `/meet` → `/meeting/` (dla hostingów bez `.htaccess`) |
+| `index.html` | Strona główna (biogram, LinkedIn, firmy i projekty, przycisk do kalendarza) |
+| `meeting/` | „Porozmawiajmy o współpracy” – kalendarz rezerwacji Google, ten sam co na wpaas.pl |
+| `meet/`, `kalendarz/` | Przekierowania na `/meeting/` (dla hostingów bez `.htaccess`) |
 | `styles.css` | Wspólne style |
 | `fonts/` | Urbanist + Mulish (variable woff2, lokalnie – bez Google Fonts / RODO-friendly) |
 | `img/` | Zdjęcie hero w AVIF/WebP/JPG (640/1024/1920), obraz OG, ikony |
@@ -20,20 +17,18 @@ Statyczna wersja strony (wcześniej WordPress + Elementor). Zwykły HTML i CSS. 
 
 ## Wdrożenie na obecny hosting (FTP / menedżer plików)
 
-Paczka: `dist/maciej-jankowski-ftp.zip`. Wymaga PHP 8.1 lub nowszego.
+Paczka: `dist/maciej-jankowski-ftp.zip`.
 
 1. Zrób kopię zapasową WordPressa (pliki + baza).
-2. W `formularz-ustawienia.php` wpisz w polu `do` adres, na który mają przychodzić wiadomości.
-3. Usuń z katalogu domeny pliki WordPressa (`wp-admin`, `wp-content`, `wp-includes`, `wp-*.php`, `index.php`, `xmlrpc.php`, stary `.htaccess`). Zostaw `.well-known`, jeśli jest.
-4. Wgraj zawartość paczki, razem z ukrytym `.htaccess`, i wyczyść cache LiteSpeed.
-5. Wyślij testową wiadomość z `/meeting/` i sprawdź skrzynkę (także spam).
-6. Sprawdź `/`, `/meet`, `/kalendarz/` i nieistniejący adres (404).
+2. Usuń z katalogu domeny pliki WordPressa (`wp-admin`, `wp-content`, `wp-includes`, `wp-*.php`, `index.php`, `xmlrpc.php`, stary `.htaccess`). Zostaw `.well-known`, jeśli jest.
+3. Wgraj zawartość paczki, razem z ukrytym `.htaccess`, i wyczyść cache LiteSpeed.
+4. Sprawdź `/`, `/meeting/` (kalendarz, także na telefonie), `/meet`, `/kalendarz` i nieistniejący adres (404).
 
 Powrót do poprzedniej wersji: przywróć pliki z kopii. Bazy nie trzeba ruszać, dopóki jej nie usuniesz.
 
 ## Wdrożenie na Hostilo.app
 
-Paczka: `dist/maciej-jankowski-hostilo.zip`. Formularz używa wbudowanej obsługi Hostilo. Token działa tylko na stronie, do której należy, więc paczka jest dla strony `maciej-jankowski-demo`. Dla innej strony zmień `TOKEN` i `SITE_URL` w `dist/build.sh`. Podstrony demo mają `noindex`.
+Paczka: `dist/maciej-jankowski-hostilo.zip`. Podstrony demo mają `noindex`; wersję do indeksowania zbuduje `INDEX=1 bash dist/build.sh`.
 
 ## Budowanie paczek
 

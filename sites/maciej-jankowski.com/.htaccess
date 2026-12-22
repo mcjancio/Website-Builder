@@ -13,7 +13,7 @@ ErrorDocument 404 /404.html
   RewriteRule ^ https://www.maciej-jankowski.com%{REQUEST_URI} [L,R=301]
 
   # Old WordPress URLs
-  RewriteRule ^meet/?$ /meeting/ [L,R=301]
+  RewriteRule ^(meet|kalendarz)/?$ /meeting/ [L,R=301]
   RewriteRule ^wp-sitemap.*\.xml$ /sitemap.xml [L,R=301]
   RewriteRule ^(feed|comments/feed)/?$ / [L,R=301]
   RewriteRule ^author/ / [L,R=301]

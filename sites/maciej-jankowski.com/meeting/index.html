@@ -10,7 +10,7 @@
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <title>Porozmawiajmy o współpracy – Maciej Jankowski</title>
-  <meta name="description" content="Umów rozmowę z Maciejem Jankowskim: zaproponuj dzień i napisz krótko, o czym chcesz porozmawiać.">
+  <meta name="description" content="Umów rozmowę z Maciejem Jankowskim. Wybierz dogodny dzień i godzinę w kalendarzu.">
   <link rel="canonical" href="https://www.maciej-jankowski.com/meeting/">
   <meta name="robots" content="index,follow,max-image-preview:large">
   <meta name="author" content="Maciej Jankowski">
@@ -20,7 +20,7 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.maciej-jankowski.com/meeting/">
   <meta property="og:title" content="Porozmawiajmy o współpracy – Maciej Jankowski">
-  <meta property="og:description" content="Zaproponuj dzień i napisz krótko, o czym chcesz porozmawiać.">
+  <meta property="og:description" content="Wybierz dogodny dzień i godzinę w kalendarzu.">
   <meta property="og:image" content="https://www.maciej-jankowski.com/img/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -35,6 +35,7 @@
   <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
   <link rel="preload" href="../fonts/urbanist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../fonts/mulish-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://calendar.google.com">
   <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
@@ -49,56 +50,14 @@
     <div class="booking__intro">
       <h1>Porozmawiajmy o współpracy</h1>
       <div class="deck" aria-hidden="true"></div>
-      <p>Napisz krótko, o czym chcesz porozmawiać, i zaproponuj termin. Odpiszę, żeby go potwierdzić albo podać inny.</p>
+      <p>Wybierz dogodny dzień i godzinę. Rozmowa trwa do 30 minut.</p>
     </div>
 
+    <!-- Google Calendar booking page, the same one as on wpaas.pl -->
     <div class="booking__card">
-      <p class="form__done" id="wyslano" role="status" tabindex="-1"><strong>Dziękuję, wiadomość dotarła.</strong> Odpiszę na podany adres e-mail, żeby ustalić termin.</p>
-
-      <!-- FTP version: ../formularz.php. dist/build.sh swaps in the Hostilo endpoint for the Hostilo package. -->
-      <form class="form" id="meeting-form" action="../formularz.php" method="POST">
-        <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-        <div class="field">
-          <label for="f-name">Imię i nazwisko</label>
-          <input id="f-name" name="name" type="text" autocomplete="name" maxlength="100" required>
-        </div>
-        <div class="field">
-          <label for="f-email">E-mail</label>
-          <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="150" required>
-        </div>
-        <div class="field">
-          <label for="f-phone">Telefon <span class="field__opt">(opcjonalnie)</span></label>
-          <input id="f-phone" name="telefon" type="tel" autocomplete="tel" inputmode="tel" maxlength="30">
-        </div>
-        <div class="field field--pair">
-          <div class="field">
-            <label for="f-date">Proponowany dzień</label>
-            <input id="f-date" name="proponowany_dzien" type="date" required>
-          </div>
-          <div class="field">
-            <label for="f-time">Pora</label>
-            <select id="f-time" name="pora">
-              <option>Dowolna</option>
-              <option>Przed południem</option>
-              <option>Po południu</option>
-            </select>
-          </div>
-        </div>
-        <div class="field field--wide">
-          <label for="f-message">O czym porozmawiamy?</label>
-          <textarea id="f-message" name="message" rows="5" maxlength="3000" required></textarea>
-        </div>
-
-        <div class="form__end">
-          <button class="btn btn--primary" type="submit">Wyślij propozycję terminu</button>
-          <p class="form__note">Podane dane posłużą tylko do odpowiedzi i umówienia rozmowy.</p>
-        </div>
-        <p class="form__error" id="form-error" role="alert" hidden></p>
-      </form>
+      <iframe class="booking__frame" title="Kalendarz: wybierz termin rozmowy" src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ0aeBTCbV6o9Gslbkl-CbrTq9Cys49KyKfpEtlJ4jd4r5DN_vPUhiZs-hpJ0rmdLRff0ZmFPq17?gv=true&amp;hl=pl"></iframe>
+      <p class="booking__alt">Kalendarz się nie ładuje? <a href="https://calendar.app.google/wtKbJftaNq8CMPw5A" target="_blank" rel="noopener">Otwórz go w nowej karcie</a></p>
     </div>
-
-    <p class="booking__alt">Wolisz od razu zarezerwować godzinę? <a href="../kalendarz/">Otwórz kalendarz</a></p>
   </main>
 
   <footer class="site-footer">
@@ -118,45 +77,6 @@
       ] }
     ]
   }
-  </script>
-  <script>
-    (() => {
-      const form = document.getElementById("meeting-form");
-      const done = document.getElementById("wyslano");
-      const error = document.getElementById("form-error");
-      const button = form.querySelector("button");
-      const label = button.textContent;
-
-      // Earliest day to choose: tomorrow, in the visitor's local time
-      const d = new Date();
-      d.setDate(d.getDate() + 1);
-      const pad = (n) => String(n).padStart(2, "0");
-      form.elements.proponowany_dzien.min = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        if (button.disabled) return;
-        error.hidden = true;
-        button.disabled = true;
-        button.textContent = "Wysyłam…";
-        const data = new FormData(form);
-        data.delete("_next"); // only for the version without JavaScript
-        try {
-          const res = await fetch(form.action, { method: "POST", body: data, headers: { Accept: "application/json" } });
-          const reply = await res.json();
-          if (!res.ok || reply.status !== "success") throw new Error(reply.message);
-          form.hidden = true;
-          done.classList.add("is-visible");
-          done.focus();
-        } catch {
-          error.textContent = "Nie udało się wysłać wiadomości. Spróbuj ponownie za chwilę albo napisz do mnie na LinkedIn.";
-          error.hidden = false;
-        } finally {
-          button.disabled = false;
-          button.textContent = label;
-        }
-      });
-    })();
   </script>
 </body>
 </html>

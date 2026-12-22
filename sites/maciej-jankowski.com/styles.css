@@ -286,49 +286,16 @@
   .booking__intro { max-width: 44rem; margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
   .booking__intro h1 { font-size: clamp(2rem, 1.4rem + 3vw, 3.5rem); font-weight: 800; }
   .booking__intro .deck { width: min(100%, 22rem); }
+  .booking__intro a { color: var(--sky); font-weight: 700; }
   .booking__card {
-    background: var(--paper); color: var(--ink);
+    max-width: 60rem; overflow: hidden;
+    background: #fff; color: var(--ink);
     border-radius: 10px;
-    padding: clamp(1.25rem, 3vw, 2.25rem);
-    max-width: 60rem;
     box-shadow: 0 30px 80px -40px rgb(0 15 87 / 0.9);
   }
-  .booking__card a { color: var(--signal); font-weight: 700; }
-  .booking__card--calendar { max-width: none; min-height: 640px; padding: clamp(0.5rem, 2vw, 1.5rem); }
-  .booking__fallback { padding: 1.5rem; }
-  .booking__intro a, .booking__alt a { color: var(--sky); font-weight: 700; }
-  .booking__alt { margin-top: 1.5rem; color: var(--mist-dim); }
-  .booking__alt a { display: inline-block; padding-block: 0.6rem; }
-
-  /* ---------- Meeting form (sits on the light card) ---------- */
-  .form { display: grid; gap: 1.25rem; color-scheme: light; }
-  .form[hidden], .form__error[hidden] { display: none; }
-  .field { display: grid; gap: 0.4rem; align-content: start; min-width: 0; }
-  .field label { font-weight: 700; font-size: 0.9375rem; }
-  .field__opt { font-weight: 400; color: #4a5272; }
-  .field input, .field select, .field textarea {
-    width: 100%; min-width: 0; min-height: 48px;
-    padding: 0.65rem 0.85rem;
-    font: inherit; font-size: 1rem; line-height: 1.5; color: var(--ink);
-    background: #fff;
-    border: 1px solid #7a829e; border-radius: var(--radius);
-  }
-  .field textarea { resize: vertical; }
-  .field :is(input, select, textarea):hover { border-color: var(--ink); }
-  .booking__card :focus-visible { outline-color: var(--signal); outline-offset: 2px; }
-  .field--pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 1.25rem; }
-  .form__end { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
-  .form .btn { cursor: pointer; }
-  .form .btn:disabled { opacity: 0.7; cursor: progress; transform: none; }
-  .form__note { font-size: 0.9375rem; color: #4a5272; }
-  .form__error { padding: 0.85rem 1rem; font-weight: 700; color: #8f1022; background: #fdecee; border-radius: var(--radius); }
-  .form__done { display: none; font-size: 1.125rem; }
-  .form__done.is-visible, .form__done:target { display: block; }
-  .form__done:target + .form { display: none; }
-  @media (min-width: 44rem) {
-    .form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .field--wide, .form__end, .form__error { grid-column: 1 / -1; }
-  }
+  .booking__frame { display: block; width: 100%; height: 900px; border: 0; color-scheme: light; }
+  .booking__alt { max-width: none; padding: 0.5rem 1rem; text-align: center; font-size: 0.9375rem; background: var(--paper); }
+  .booking__alt a { display: inline-block; padding-block: 0.6rem; color: var(--signal); font-weight: 700; }
 }
 
 @layer utilities {
