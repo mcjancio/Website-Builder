@@ -22,7 +22,7 @@ If sources disagree, **report the discrepancy** to the user; do not guess.
 |---|---|---|
 | `build` | New page/site | — |
 | `edit` | Change named elements of an existing page ("change this button") | No brief, no redesign, no unrelated changes |
-| `audit` | Analyse a page/site against the checklist | Changes nothing; produces a report |
+| `audit` | Analyse a page/site against the checklist, incl. the AI-slop tells (`design-directions.md` §12.1). For a Hostilo site: `get_site` (and `path` per sub-page) → save the HTML locally → `check_site.py --audit` → report per site with fixes | Changes nothing; produces a report. Any fix is a separate `edit` with confirmation |
 | `deploy` | Publish ready files | No design changes |
 | `repair` | Fix one concrete defect | No scope creep |
 | `showcase` | Opt-in 3D/WebGL product story or configurator (user asks for 3D, a configurator, an interactive object) | Not for lead/booking pages; never chosen silently — read `references/showcase-3d.md` |
@@ -66,7 +66,7 @@ Follow the code foundations exactly, filling placeholders from the plan:
 Read `references/hostilo-deployment.md`: delivery path, path rules, URLs, forms, `deploy-mcp` / `deploy-rest`, confirmation rule, two-level verification (stored vs live), plans/limits for the handoff. Without a connector: hand over `index.html` or a ZIP with the open-items list.
 
 ### Step 5 — QA
-Run `references/qa-checklist.md`; when code execution exists, run `python scripts/check_site.py <files-or-dir…>` and include its output. When Node + Playwright exist, also run `node scripts/smoke_test.mjs <site-dir>` (mandatory for `showcase`). Fix FAILs, report NOT RUN honestly. Finish with the test report and open items.
+Run `references/qa-checklist.md` (incl. the anti-slop human pass); when code execution exists, run `python scripts/check_site.py <files-or-dir…>` and include its output — treat `C15-unedited` as must-fix before delivery. When Node + Playwright exist, also run `node scripts/smoke_test.mjs <site-dir>` (mandatory for `showcase`). Fix FAILs, report NOT RUN honestly. Finish with the test report and open items.
 
 ## Hard technical invariants
 - `width` + `height` on every `<img>`; never `aspect-ratio: attr()`.

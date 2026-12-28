@@ -24,6 +24,15 @@ Example row: `Lighthouse mobile ≥ 95 — NOT RUN (no live URL yet)`; `Keyboard
 - [ ] No duplicate `id`; every `#anchor` target exists; every `label[for]` matches a control; every field has a label
 - [ ] `<html lang>` matches the page language; UI messages (form statuses, errors, aria-labels) in that language
 - [ ] No invented testimonials, clients, certificates, statistics; sample data (phones, profiles, dates) removed
+- [ ] **AI-slop scan (C15, WARN):** no generic hero/filler copy, no unsourced "10x / 10,000+ / 99.9%" stats, no "Name I., CEO" testimonials, no stock purple-to-blue gradient, no emoji feature cards, no `href="#"`/`javascript:` links, no clickable `<div>`, no `<img>` without `alt`, no empty `catch {}` or console-only "submit", no stale `© 20xx`. **C15-unedited** (≥ 4 distinct tells) = rework before delivery. Full list and fixes: `design-directions.md` §12.1
+
+**ANTI-SLOP — human pass (a scanner cannot judge these; `design-directions.md` §12.1):**
+- [ ] Read the hero aloud: could it describe a different product? → rewrite around what it does and for whom
+- [ ] Delete the first sentence of each section: was anything lost? → if not, keep it deleted
+- [ ] Every number and testimonial: who measured/said it, where can a reader check it? Unknown → remove
+- [ ] Images at full size: no warped hands, garbled text, cloned faces; text inside images readable
+- [ ] Click every link and button, submit every form — watch the network request, not the success message
+- [ ] One thing on the page is deliberately prominent; not every block is the same card
 
 **CRITICAL (must be ✓):**
 - [ ] **Lighthouse ≥ 95** on the LIVE URL (Performance / Accessibility / SEO / Best Practices) — report the real score or NOT RUN

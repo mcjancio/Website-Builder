@@ -23,6 +23,26 @@
 - **Structure that encodes meaning**: numbered markers only for real sequences; eyebrows/dividers only when they say something true about the content
 - **One orchestrated motion moment** (page-load sequence or scroll reveal) over scattered micro-effects
 
+### 12.1 The 12 tells of an unedited generated site (source: scanaislop.com, "AI Slop Website Examples: 12 Tells", 2026-10-14)
+One tell proves little; several together mean nobody edited the output. `scripts/check_site.py` reports the detectable ones as **C15-\*** (WARN) and **C15-unedited** when ≥ 4 distinct tells appear.
+
+| # | Tell | Detected | Fix |
+|---|---|---|---|
+| 1 | Hero that could sell anything ("Unlock the power of seamless…", "Elevate your…"; PL: "kompleksowe rozwiązania szyte na miarę", "na wyższy poziom") | `C15-generic-copy` | Say what it does and for whom, with one concrete outcome |
+| 2 | Filler openers/closers ("In today's fast-paced digital landscape", "Whether you're a… or a…", "In conclusion"; PL: "W dzisiejszym dynamicznym świecie") | `C15-generic-copy` | Delete the first sentence of each section; restate nothing at the end |
+| 3 | Shipped placeholders (lorem, `[Your Headline]`, "Your Company Name", "Nazwa firmy") | `C01-placeholder` (FAIL) | Real copy or a marked open item |
+| 4 | Stock purple→blue gradient (`from-purple-600 to-blue-500`, #667eea→#764ba2) | `C15-default-gradient` | A colour derived from the subject's world (above) |
+| 5 | Emoji feature cards (🚀 Lightning Fast · 🔒 Secure) | `C15-emoji-cards` (≥ 2 emoji headings) | Show the feature: screenshot, command, number with source |
+| 6 | Every surface is the same glass/shadow card | `C15-same-card` (≥ 6) | Decide what matters most; only that is prominent |
+| 7 | Generated imagery that falls apart up close | manual | Check at full size; real photos or honest illustration |
+| 8 | Testimonials from nobody ("Sarah J., CEO at TechCorp") | `C15-anonymous-testimonial` | Real, findable people — or no testimonials (rule 12) |
+| 9 | Numbers without a source ("10x faster", "10,000+ teams", "99.9%") | `C15-unsourced-stat` | One real number with its method, or no stats section |
+| 10 | Links/buttons to nowhere (`href="#"`, `javascript:void(0)`, button without handler) | `C15-dead-link`; buttons → `smoke_test.mjs` | Real URL, or remove; legal pages must exist |
+| 11 | Form that pretends to submit (`console.log` + "Thanks!") | `C15-fake-submit`, `C02-inert-form` | Hostilo endpoint (`hostilo-deployment.md` §5) or no form |
+| 12 | Div soup, no alt, dead code (clickable `<div>`, `<img>` w/o `alt`, empty `catch {}`, stale `© 2024`) | `C15-clickable-div`, `C15-img-no-alt`, `C15-empty-catch`, `C15-stale-year` | `<button>`/`<a>`, real `alt` (or `alt=""` if decorative), handle errors visibly, current year |
+
+**Plain facts are not slop:** prices, opening hours, years in business, the number of rooms — state them; the scanner does not flag them. A WARN is a question to answer, not an order: keep a flagged phrase only when it is true and specific in context.
+
 ### AESTHETIC DIRECTIONS (choose exactly 1 per project)
 
 1. **Brutalist/Raw** — stark type, exposed grid, high contrast B/W

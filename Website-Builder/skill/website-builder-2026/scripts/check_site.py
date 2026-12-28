@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Pre-publication scan for pages produced with the website-builder-2026 skill (stdlib only).
 
-Usage:  python scripts/check_site.py [--draft] <file-or-dir> [<file-or-dir> ...]
+Usage:  python scripts/check_site.py [--draft] [--audit] <file-or-dir> [<file-or-dir> ...]
   --draft   placeholders ({{SITE_URL}}, {{HOSTILO_SITE_TOKEN}}, TODO...) are reported as WARN instead of FAIL
+  --audit   the files are a downloaded copy of a live site (e.g. HTML read with get_site): asset-existence
+            and upload-limit checks are skipped because the assets are not in the local set
+C15-* are "AI slop" tells (generic copy, default design, unverifiable proof, dead links/forms). They are WARN:
+one tell proves little; C15-unedited is raised when several distinct tells appear together.
 A directory is treated as the delivery set: file types and Hostilo upload limits are checked too.
 Vendored libraries (libs/, vendor/, *.min.js) are scanned for secrets only.
 Exit code 1 when any FAIL is reported. This checks static properties only — it does NOT replace a browser test,
@@ -10,7 +14,8 @@ Lighthouse or a screen-reader pass (report those as NOT RUN if you did not do th
 import re, sys, pathlib
 from html.parser import HTMLParser
 
-PLACEHOLDERS = [r"\{\{\s*[A-Z_]+\s*\}\}", r"\bFORM_ID\b", r"\bTODO\b", r"example\.(com|org)", r"\[Company", r"\[UNIQUE_", r"lorem ipsum", r"\[\+48 \.\.\.\]"]
+PLACEHOLDERS = [r"\{\{\s*[A-Z_]+\s*\}\}", r"\bFORM_ID\b", r"\bTODO\b", r"example\.(com|org)", r"\[Company", r"\[UNIQUE_", r"lorem ipsum", r"\[\+48 \.\.\.\]",
+                r"\bYour Company( Name)?\b", r"\[Your [^\]]{2,40}\]", r"\bNazwa firmy\b", r"\[Twoj[ae] [^\]]{2,40}\]"]
 SECRETS = [r"\bhk_[A-Za-z0-9]{8,}", r"\bsk-[A-Za-z0-9]{16,}", r"Bearer\s+[A-Za-z0-9._-]{16,}", r"\bAKIA[0-9A-Z]{16}\b"]
 SKIP_SCHEMES = ("http:", "https:", "mailto:", "tel:", "data:", "javascript:", "sms:", "//")
 INPUT_NO_LABEL = {"hidden", "submit", "button", "reset", "image"}
@@ -19,6 +24,52 @@ ALLOWED_EXT = {".html", ".htm", ".css", ".js", ".mjs", ".json", ".png", ".jpg", 
                ".woff", ".woff2", ".ttf", ".otf", ".txt", ".md", ".xml", ".pdf"}
 LIMITS = {"files": 300, "file_mb": 10, "total_mb": 20, "single_html_mb": 5}
 MOTION = re.compile(r"@keyframes|animation\s*:|requestAnimationFrame|\.animate\(|scroll-behavior\s*:\s*smooth")
+
+
+# --- C15: "AI slop" tells (after scanaislop.com, "AI Slop Website Examples: 12 Tells", 2026-10-14) — WARN only
+SLOP_COPY = re.compile(r"\b(unlock (the|your) (full )?(power|potential)|elevate your|seamless(ly)?|revolutioni[sz]e|cutting[- ]edge|"
+    r"game[- ]chang\w*|supercharge|next[- ]level|blazing(ly)? fast|world[- ]class|state[- ]of[- ]the[- ]art|unleash|"
+    r"in today'?s (fast[- ]paced|digital|ever)|whether you'?re an? .{0,30} or an?|in conclusion|look no further|"
+    r"odkryj moc|w dzisiejszym (dynamicznym|cyfrowym|szybko)|szyt\w* na miarę|na wyższy poziom|kompleksow\w* rozwiąza\w*|"
+    r"innowacyjn\w* rozwiąza\w*|najwyższ\w* jakoś\w*|bez względu na to,? czy jesteś)\b", re.I)
+SLOP_STAT = re.compile(r"\b\d+(?:[.,]\d+)?\s?[x×]\s?(?:faster|better|more|szybciej|więcej)\b|"
+    r"\b\d{1,3}(?:[ ,.\u00a0]\d{3})*\s?\+\s?(?:teams|users|customers|companies|clients|happy|klientów|firm|użytkowników|zadowolonych)|"
+    r"\b99[.,]9+\s?%", re.I)
+SLOP_GRADIENT = re.compile(r"from-(?:purple|violet|indigo|fuchsia|pink)-\d{3}\b[^\"']*\bto-(?:blue|indigo|purple|violet|pink|cyan)-\d{3}|"
+    r"linear-gradient\([^)]*#(?:667eea|764ba2|7c3aed|8b5cf6|6366f1|a855f7|9333ea)[^)]*\)", re.I)
+SLOP_EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF]")
+SLOP_TESTIMONIAL = re.compile(r"[—–-]\s*[A-ZŁŚŻ][a-ząćęłńóśźż]+ [A-ZŁŚŻ]\.,?\s*(?:CEO|CTO|Founder|Manager|Director|Prezes|Właściciel\w*)", re.U)
+
+
+def slop_checks(path, text, rep, found):
+    """Static AI-slop tells. Adds each distinct tell id to `found` for the delivery-level C15-unedited summary."""
+    def hit(cid, msg):
+        found.add(cid); rep("WARN", cid, msg)
+    def js(code):
+        for m in re.finditer(r"catch\s*(?:\([^)]*\))?\s*\{\s*\}", code): hit("C15-empty-catch", f"empty catch block `{m.group(0)}` hides failures")
+        for m in re.finditer(r"console\.log\([^)]*(?:submit|sent|wysłan)", code, re.I): hit("C15-fake-submit", "form 'submit' only logs to the console — it must really send (Hostilo endpoint) or not exist")
+    if path.suffix.lower() in (".js", ".mjs"):
+        js(text); return
+    for m in re.finditer(r"(?is)<script\b(?![^>]*\bsrc=)(?![^>]*ld\+json)[^>]*>(.*?)</script>", text): js(m.group(1))
+    if path.suffix.lower() == ".css":
+        for m in SLOP_GRADIENT.finditer(text): hit("C15-default-gradient", f"stock purple-to-blue gradient `{m.group(0)[:50]}` — use a colour you chose for this brand")
+        return
+    body = re.sub(r"(?is)<(script|style|svg)\b.*?</\1>|<!--.*?-->", " ", text)
+    visible = re.sub(r"<[^>]+>", " ", body)
+    for m in SLOP_COPY.finditer(visible): hit("C15-generic-copy", f"generic/padded copy `{m.group(0)}` — say what it does and for whom")
+    for m in SLOP_STAT.finditer(visible): hit("C15-unsourced-stat", f"stat `{m.group(0)}` — keep only with a real source/method next to it")
+    for m in SLOP_TESTIMONIAL.finditer(visible): hit("C15-anonymous-testimonial", f"testimonial signed `{m.group(0).strip()}` — real, traceable people or none")
+    for m in SLOP_GRADIENT.finditer(text): hit("C15-default-gradient", f"stock purple-to-blue gradient `{m.group(0)[:50]}`")
+    emo = [m.group(1) for m in re.finditer(r"(?is)<h[2-4]\b[^>]*>\s*([^<]{0,8})", body) if SLOP_EMOJI.search(m.group(1))]
+    if len(emo) >= 2: hit("C15-emoji-cards", f"{len(emo)} headings start with emoji ({' '.join(e.strip()[:2] for e in emo[:4])}) — show the feature (screenshot, number with source) instead")
+    for m in re.finditer(r"""<a\b[^>]*href=["'](?:#|javascript:(?:void\(0\)|;)?)["']""", text, re.I): hit("C15-dead-link", "link with href=\"#\"/javascript: goes nowhere — real URL, or a <button> with a handler")
+    for m in re.finditer(r"<(div|span)\b[^>]*\bon[Cc]lick", text): hit("C15-clickable-div", f"<{m.group(1)} onclick> — use <button>/<a> (keyboard, screen readers)")
+    for m in re.finditer(r"<img\b(?![^>]*\balt=)[^>]*>", text, re.I): hit("C15-img-no-alt", f"image without alt `{m.group(0)[:60]}`")
+    for m in re.finditer(r"©\s*(20\d\d)\b", visible):
+        import datetime
+        if int(m.group(1)) < datetime.date.today().year - 1: hit("C15-stale-year", f"footer `© {m.group(1)}` looks copied from a template")
+    cards = len(re.findall(r"rounded-(?:2xl|3xl)\b[^\"']*\bshadow-(?:xl|2xl)|backdrop-blur", text))
+    if cards >= 6: hit("C15-same-card", f"{cards} identical glass/shadow cards — make only what matters most prominent")
 
 
 def is_vendor(path):
@@ -78,7 +129,7 @@ class Page(HTMLParser):
         if self.in_style: self.style_text.append(data)
 
 
-def check_file(path, root_dirs, draft, out):
+def check_file(path, root_dirs, draft, out, audit=False, slop=None):
     text = path.read_text(encoding="utf-8", errors="replace")
     name = str(path)
     def rep(level, cid, msg): out.append((level, cid, f"{name}: {msg}"))
@@ -100,18 +151,20 @@ def check_file(path, root_dirs, draft, out):
     if re.search(r"Compliant with EU AI Act", text, re.I): rep("FAIL", "C08-ai-act-claim", "remove 'compliant with EU AI Act' claim; use a neutral AI note")
     if re.search(r'http-equiv=["\']X-Content-Type-Options', text, re.I): rep("FAIL", "C08-meta-header", "X-Content-Type-Options is header-only; remove the <meta>")
     if "assets/assets/" in text: rep("FAIL", "C04-double-assets", "double prefix assets/assets/")
+    slop_checks(path, text, rep, slop if slop is not None else set())
 
     if path.suffix.lower() not in (".html", ".htm"):
-        if path.suffix.lower() == ".css":
+        if path.suffix.lower() == ".css" and not audit:
             for m in re.finditer(r"url\(\s*['\"]?([^'\")]+)", text):
                 check_ref(path, "css", "url()", m.group(1), root_dirs, rep)
         return
     p = Page(); p.feed(text)
     css_inline = "\n".join(p.style_text)
-    for m in re.finditer(r"url\(\s*['\"]?([^'\")]+)", css_inline):
-        check_ref(path, "style", "url()", m.group(1), root_dirs, rep)
-    for tag, key, u in p.refs:
-        check_ref(path, tag, key, u, root_dirs, rep)
+    if not audit:
+        for m in re.finditer(r"url\(\s*['\"]?([^'\")]+)", css_inline):
+            check_ref(path, "style", "url()", m.group(1), root_dirs, rep)
+        for tag, key, u in p.refs:
+            check_ref(path, tag, key, u, root_dirs, rep)
     if not p.lang: rep("FAIL", "C06-lang", "<html lang> missing")
     for s in p.scripts:
         if re.match(r"(https?:)?//", s): rep("WARN", "C12-cdn", f"third-party script {s}: vendor a pinned copy or add it to the CSP knowingly")
@@ -177,7 +230,7 @@ def check_ref(path, tag, key, u, root_dirs, rep):
 
 
 def main(argv):
-    draft = "--draft" in argv
+    draft = "--draft" in argv; audit = "--audit" in argv
     targets = [pathlib.Path(a) for a in argv if not a.startswith("--")]
     if not targets: print(__doc__); return 2
     files, roots = [], []
@@ -186,14 +239,16 @@ def main(argv):
             roots.append(t); files += [p for p in t.rglob("*") if p.suffix.lower() in (".html", ".htm", ".css", ".js", ".mjs")]
         elif t.exists(): files.append(t); roots.append(t.parent)
         else: print(f"FAIL C00-missing-input {t}: not found"); return 1
-    out = []
-    for f in sorted(set(files)): check_file(f, roots, draft, out)
+    out, slop = [], set()
+    for f in sorted(set(files)): check_file(f, roots, draft, out, audit, slop)
+    if len(slop) >= 4:
+        out.append(("WARN", "C15-unedited", f"{len(slop)} different AI-slop tells together ({', '.join(sorted(s[4:] for s in slop))}): the page looks generated and not edited — review copy, proof, links and design"))
     # --- delivery-set checks
     code = [f for f in set(files) if not is_vendor(f)]
     texts = {f: f.read_text(encoding="utf-8", errors="replace") for f in code}
     if any(MOTION.search(t) for t in texts.values()) and not any("prefers-reduced-motion" in t for t in texts.values()):
         out.append(("FAIL", "C13-reduced-motion", "animation/motion found but no prefers-reduced-motion handling anywhere in the delivery set"))
-    for d in [t for t in targets if t.is_dir()]:
+    for d in [t for t in targets if t.is_dir() and not audit]:
         every = [p for p in d.rglob("*") if p.is_file() and not any(x.startswith(".") for x in p.relative_to(d).parts)]
         for p in every:
             if p.suffix.lower() not in ALLOWED_EXT:

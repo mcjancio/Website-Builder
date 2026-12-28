@@ -46,6 +46,23 @@ showcase = root.parent / "examples/showcase-watch"
 if showcase.is_dir():
     rc, out = run("--draft", str(showcase))
     check("examples/showcase-watch passes (--draft: only {{SITE_URL}} WARN)", rc == 0 and " 0 FAIL" in out, out[-400:])
+# --- C15 AI-slop tells (WARN only; C15-unedited when >= 4 distinct tells)
+rc, out = with_fixture((fx / "bad/slop-landing.html").read_text())
+for cid in ("C15-generic-copy", "C15-unsourced-stat", "C15-default-gradient", "C15-emoji-cards", "C15-anonymous-testimonial",
+            "C15-clickable-div", "C15-dead-link", "C15-stale-year", "C15-empty-catch", "C15-fake-submit", "C15-unedited"):
+    check(f"bad/slop-landing -> WARN {cid}", f"WARN {cid}" in out, out[-300:])
+check("bad/slop-landing: slop tells alone do not FAIL the scan", rc == 0, out[-300:])
+rc, out = run(str(fx / "good"))
+check("good fixture has no C15 tell", "C15-" not in out, out[-300:])
+honest = good_html.replace("</main>", "<p>Konsultacja 60 minut, 180 zł. Pracujemy od 2019 roku; 2 gabinety.</p><h3>Godziny</h3></main>")
+rc, out = with_fixture(honest)
+check("plain facts (prices, years, counts) are not slop", "C15-" not in out, out[-300:])
+rc, out = with_fixture(good_html.replace("</main>", "<p>Kompleksowe rozwiązania szyte na miarę przeniosą Twój biznes na wyższy poziom.</p></main>"))
+check("Polish generic copy -> WARN C15-generic-copy", "WARN C15-generic-copy" in out, out[-300:])
+with tempfile.TemporaryDirectory() as td:                 # --audit: downloaded live HTML without its assets
+    (pathlib.Path(td) / "index.html").write_text(good_html)
+    rc, out = run("--audit", td)
+    check("--audit skips asset-existence checks", rc == 0 and "C04-missing-asset" not in out, out[-300:])
 rc, out = with_fixture((fx / "bad/site-url-placeholder.html").read_text(), "--draft")
 check("--draft downgrades placeholders to WARN", rc == 0 and "WARN C01-placeholder" in out, out[-250:])
 sys.exit(1 if fail else 0)
