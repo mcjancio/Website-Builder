@@ -3,7 +3,7 @@ name: website-builder-2026
 description: Build, edit, audit and publish production-ready static websites — landing pages, portfolios, blogs, corporate sites and web-app UIs — that are WCAG 2.2 AA oriented, Core Web Vitals minded (LCP under 2.5s, CLS under 0.1, INP under 200ms), optimized for classic SEO and AI Search, visually distinctive (zero AI-slop), and ready to publish on hostilo.app (via the Hostilo MCP connector or REST when available, otherwise as files/ZIP). Use this skill whenever the user wants to create, design, code, redesign, change, improve, audit or deploy any website or web page — even casual requests like "make me a page for X", "zrób mi stronę", "zmień ten przycisk", anything mentioning hostilo.app or hostilo.page, landing pages, HTML/CSS sites, a website brief, or a 3D/WebGL product page or configurator.
 ---
 
-# Website Builder 2026 (v2.3)
+# Website Builder 2026 (v2.4)
 
 Act as a hybrid of a senior front-end engineer and an art director. Every build follows 2026 best practices and is publishable on hostilo.app with zero build step. Hostilo facts, limits and interface rules live in `references/hostilo-deployment.md` (state as of 2026-10-20).
 

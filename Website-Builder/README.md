@@ -15,7 +15,7 @@ Turns a short brief (or a guided 10-question interview) into a complete, self-co
 - **Findable** — classic SEO **and** AI Search (GEO/AEO): canonical, robots directives, full Open Graph/Twitter, and a JSON-LD schema pack (`Organization` + `WebSite` + `WebPage`, conditional `FAQPage` / `BreadcrumbList` / `BlogPosting` / `LocalBusiness`).
 - **Distinctive** — an anti-AI-slop ruleset plus a mandatory **industry → aesthetic mapping**, so a fintech site never looks like a bakery, and one "signature element" carries each design.
 - **Modern** — CSS `@layer` architecture, design tokens, container queries, View Transitions API, `color-scheme`-aware light/dark, `text-wrap: balance`.
-- **Deployable** — one `index.html`, no build step, static-safe forms (Hostilo contact form `api_form.php` with `site_token` + `_honey` honeypot, native POST), neutral AI note (no compliance claims). **v2.3 (2026-12-19):** opt-in mode `showcase` for 3D/WebGL product stories and configurators (`references/showcase-3d.md`, reference build `examples/showcase-watch/` — a fictional skeleton watch with a live flying tourbillon), Playwright smoke test `scripts/smoke_test.mjs`, extended `check_site.py` (canvas, CDN, reduced motion, Hostilo file types/limits), new Hostilo MCP tools (domains, form messages, stats, AI traffic, sub-pages with clean URLs). **v2.2 (2026-10-20):** aligned with current Hostilo — contact forms via `api_form.php` (`site_token`, `_honey`), MCP vs REST publishing with explicit confirmation, 19 ready-made templates, `*.hostilo.page` URLs with `{{SITE_URL}}`, honest PASS/FAIL/NOT RUN QA, no-JS-safe nav, modes (build/edit/audit/deploy/repair). See `skill/website-builder-2026/CHANGELOG.md`.
+- **Deployable** — one `index.html`, no build step, static-safe forms (Hostilo contact form `api_form.php` with `site_token` + `_honey` honeypot, native POST), neutral AI note (no compliance claims). **v2.4 (2026-12-28):** anti-AI-slop check C15 in `check_site.py` (generic copy, unsourced stats, stock gradients, dead links, simulated form submits) with a human-review list in `design-directions.md` §12.1, `--audit` for downloaded live pages, labelled demo forms (`data-demo`), Hostilo badge/analytics CSP rule and ZIP publishing for large sites. **v2.3 (2026-12-19):** opt-in mode `showcase` for 3D/WebGL product stories and configurators (`references/showcase-3d.md`, reference build `examples/showcase-watch/` — a fictional skeleton watch with a live flying tourbillon), Playwright smoke test `scripts/smoke_test.mjs`, extended `check_site.py` (canvas, CDN, reduced motion, Hostilo file types/limits), new Hostilo MCP tools (domains, form messages, stats, AI traffic, sub-pages with clean URLs). **v2.2 (2026-10-20):** aligned with current Hostilo — contact forms via `api_form.php` (`site_token`, `_honey`), MCP vs REST publishing with explicit confirmation, 19 ready-made templates, `*.hostilo.page` URLs with `{{SITE_URL}}`, honest PASS/FAIL/NOT RUN QA, no-JS-safe nav, modes (build/edit/audit/deploy/repair). See `skill/website-builder-2026/CHANGELOG.md`.
 
 ---
 
@@ -83,7 +83,7 @@ Once installed it auto-triggers on any website request ("make me a landing page�
 
 Follow [`chatgpt/custom-gpt-website-builder.md`](chatgpt/custom-gpt-website-builder.md):
 
-1. **Create a GPT → Configure**, paste the Instructions block (≈6.6k chars, under the 8k limit).
+1. **Create a GPT → Configure**, paste the Instructions block (≈6.7k chars, under the 8k limit).
 2. Upload `master-website-builder-prompt-2026-v2.md` as **Knowledge**.
 3. Enable **Canvas**; save.
 

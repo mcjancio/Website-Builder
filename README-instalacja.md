@@ -1,14 +1,14 @@
 # Website Builder 2026 — instalacja (Claude + ChatGPT)
 
-Oba warianty korzystają z tej samej treści v2.0. Skill dla Claude dzieli ją na moduły ładowane na żądanie (progressive disclosure — model czyta tylko potrzebną sekcję, oszczędza kontekst); dla ChatGPT kompaktowe instrukcje (7 651 znaków) + pełny plik jako Knowledge.
+Oba warianty korzystają z tej samej treści v2.4. Skill dla Claude dzieli ją na moduły ładowane na żądanie (progressive disclosure — model czyta tylko potrzebną sekcję, oszczędza kontekst); dla ChatGPT kompaktowe instrukcje (ok. 6 700 znaków) + pełny plik jako Knowledge.
 
 ## Pliki w paczce
 
 | Plik | Do czego |
 |---|---|
-| `website-builder-2026.skill` | Skill dla Claude (SKILL.md + 7 plików references) |
+| `website-builder-2026.skill` | Skill dla Claude (SKILL.md + 8 plików references + skrypty kontrolne) |
 | `chatgpt-custom-gpt-website-builder.md` | Konfiguracja Custom GPT + gotowy blok Instructions |
-| `master-website-builder-prompt-2026-v2.md` | Źródło (z poprzedniej wiadomości) — wgraj jako Knowledge do GPT |
+| `master-website-builder-prompt-2026-v2.md` | Pełna treść w jednym pliku — wgraj jako Knowledge do GPT |
 
 ## Claude
 
@@ -35,4 +35,4 @@ Postępuj według `chatgpt-custom-gpt-website-builder.md`: Custom GPT (Instructi
 
 ## Aktualizacje
 
-Źródłem prawdy jest `master-website-builder-prompt-2026-v2.md`. Po zmianach: zaktualizuj pliki w folderze skilla i spakuj ponownie (ZIP z folderem `website-builder-2026/` w środku, rozszerzenie `.skill`), a w GPT podmień plik Knowledge.
+Źródłem prawdy jest folder `Website-Builder/skill/website-builder-2026/`. Po zmianach uruchom `python3 tools/build_dist.py` w `Website-Builder/` — wygeneruje plik `.skill` i `master-website-builder-prompt-2026-v2.md`. Potem zainstaluj ponownie `.skill`, a w GPT podmień plik Knowledge i blok Instructions.
