@@ -2,7 +2,7 @@
 
 ## v2.3 — 2026-12-19 (Hostilo MCP schema and server instructions observed 2026-12-19)
 
-**Anti-AI-slop check (C15):** `check_site.py` now flags the 12 tells from scanaislop.com (generic/filler copy incl. Polish phrases, unsourced stats, anonymous testimonials, stock purple gradient, emoji cards, same-card layouts, `href="#"`, clickable divs, missing alt, empty catch, console-only submit, stale ©) as WARN, plus `C15-unedited` when ≥ 4 distinct tells appear; "Your Company"/"[Your …]"/"Nazwa firmy" are placeholders (C01). New `--audit` flag scans downloaded live HTML without asset checks. `design-directions.md` §12.1 table, QA human pass, `audit` mode procedure for Hostilo sites.
+**Anti-AI-slop check (C15):** `check_site.py` now flags the 12 tells from scanaislop.com (generic/filler copy incl. Polish phrases, unsourced stats, anonymous testimonials, stock purple gradient, emoji cards, same-card layouts, `href="#"`, clickable divs, missing alt, empty catch, console-only submit, stale ©) as WARN, plus `C15-unedited` when ≥ 4 distinct tells appear; "Your Company Name"/"[Your …]"/"[Nazwa …]" are placeholders (C01); empty `catch {}` is flagged only around a save/fetch (storage guards are deliberate) — both narrowed after a false-positive pass on 24 live Hostilo sites. New `--audit` flag scans downloaded live HTML without asset checks. `design-directions.md` §12.1 table, QA human pass, `audit` mode procedure for Hostilo sites.
 
 **Hostilo live findings (demo published at zorza-tourbillon.hostilo.page):** Hostilo injects og:image, a Cloudflare beacon and (Free) an inline-styled badge — a strict meta CSP must allow them (§13 "Injected markup"); large multi-file sites go up via `import_zip` + `zip_url`.
 

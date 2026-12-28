@@ -15,7 +15,7 @@ import re, sys, pathlib
 from html.parser import HTMLParser
 
 PLACEHOLDERS = [r"\{\{\s*[A-Z_]+\s*\}\}", r"\bFORM_ID\b", r"\bTODO\b", r"example\.(com|org)", r"\[Company", r"\[UNIQUE_", r"lorem ipsum", r"\[\+48 \.\.\.\]",
-                r"\bYour Company( Name)?\b", r"\[Your [^\]]{2,40}\]", r"\bNazwa firmy\b", r"\[Twoj[ae] [^\]]{2,40}\]"]
+                r"\bYour Company Name\b", r"©\s*\d{4}\s+Your Company\b", r"\[(?:Your|Twoj[ae]|Nazwa|Imię) [^\]]{2,40}\]"]
 SECRETS = [r"\bhk_[A-Za-z0-9]{8,}", r"\bsk-[A-Za-z0-9]{16,}", r"Bearer\s+[A-Za-z0-9._-]{16,}", r"\bAKIA[0-9A-Z]{16}\b"]
 SKIP_SCHEMES = ("http:", "https:", "mailto:", "tel:", "data:", "javascript:", "sms:", "//")
 INPUT_NO_LABEL = {"hidden", "submit", "button", "reset", "image"}
@@ -46,8 +46,16 @@ def slop_checks(path, text, rep, found):
     def hit(cid, msg):
         found.add(cid); rep("WARN", cid, msg)
     def js(code):
-        for m in re.finditer(r"catch\s*(?:\([^)]*\))?\s*\{\s*\}", code): hit("C15-empty-catch", f"empty catch block `{m.group(0)}` hides failures")
+        # only a swallowed network/save failure is the tell; empty catches around storage/history guards are deliberate
+        for m in re.finditer(r"try\s*\{((?:[^{}]|\{[^{}]*\}){0,600})\}\s*catch\s*(?:\([^)]*\))?\s*\{\s*\}", code):
+            if re.search(r"\bawait\b|\bfetch\s*\(|XMLHttpRequest|\.save\w*\s*\(|\bsubmit|\bsend\w*\s*\(|\.post\s*\(", m.group(1)):
+                hit("C15-empty-catch", f"empty catch swallows a save/network failure `{m.group(0)[:70]}` — show an error instead")
         for m in re.finditer(r"console\.log\([^)]*(?:submit|sent|wysłan)", code, re.I): hit("C15-fake-submit", "form 'submit' only logs to the console — it must really send (Hostilo endpoint) or not exist")
+        for m in re.finditer(r"addEventListener\(\s*['\"]submit['\"]", code):
+            handler = code[m.end():m.end() + 2500]
+            stops_native = re.match(r"\s*,\s*(?:async\s*)?(?:function\s*\w*\s*)?\(?\s*\w*\s*\)?\s*(?:=>)?\s*\{\s*\w+\.preventDefault\(\)", handler)
+            if stops_native and re.search(r"setTimeout", handler) and not re.search(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|\.submit\(\)|api_form", handler):
+                hit("C15-fake-submit", "submit handler shows a result after setTimeout without sending anything — a simulated submission")
     if path.suffix.lower() in (".js", ".mjs"):
         js(text); return
     for m in re.finditer(r"(?is)<script\b(?![^>]*\bsrc=)(?![^>]*ld\+json)[^>]*>(.*?)</script>", text): js(m.group(1))
@@ -129,7 +137,7 @@ class Page(HTMLParser):
         if self.in_style: self.style_text.append(data)
 
 
-def check_file(path, root_dirs, draft, out, audit=False, slop=None):
+def check_file(path, root_dirs, draft, out, audit=False, slop=None, js_sends=False):
     text = path.read_text(encoding="utf-8", errors="replace")
     name = str(path)
     def rep(level, cid, msg): out.append((level, cid, f"{name}: {msg}"))
@@ -195,7 +203,11 @@ def check_file(path, root_dirs, draft, out, audit=False, slop=None):
     # --- forms
     for f in p.forms:
         a = f["attrs"]; action = (a.get("action") or "").strip(); method = (a.get("method") or "get").lower()
-        if action in ("", "#"): rep("FAIL", "C02-inert-form", f"form with action=`{action}` looks active but sends nothing; remove it or configure the Hostilo form")
+        # a form is "inert" only if it asks for contact details (named email/tel/textarea fields) and nothing sends them
+        asks_contact = any((tg == "textarea" or ty in ("email", "tel")) and ia.get("name") for tg, ty, ia in f["inputs"])
+        sent_by_js = js_sends or re.search(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|api_form\.php", text) is not None
+        if action in ("", "#") and asks_contact and not sent_by_js:
+            rep("FAIL", "C02-inert-form", f"form with action=`{action}` asks for contact details but sends nothing; remove it or configure the Hostilo form")
         if "hostilo.app" in action:
             if not action.rstrip("/").endswith("/api_form.php"): rep("FAIL", "C02-endpoint", f"Hostilo form action must be https://hostilo.app/api_form.php (got {action})")
             if method != "post": rep("FAIL", "C02-method", "Hostilo form must use method=POST")
@@ -240,7 +252,9 @@ def main(argv):
         elif t.exists(): files.append(t); roots.append(t.parent)
         else: print(f"FAIL C00-missing-input {t}: not found"); return 1
     out, slop = [], set()
-    for f in sorted(set(files)): check_file(f, roots, draft, out, audit, slop)
+    js_sends = any(re.search(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon", f.read_text(encoding="utf-8", errors="replace"))
+                   for f in files if f.suffix.lower() in (".js", ".mjs") and not is_vendor(f))
+    for f in sorted(set(files)): check_file(f, roots, draft, out, audit, slop, js_sends)
     if len(slop) >= 4:
         out.append(("WARN", "C15-unedited", f"{len(slop)} different AI-slop tells together ({', '.join(sorted(s[4:] for s in slop))}): the page looks generated and not edited — review copy, proof, links and design"))
     # --- delivery-set checks

@@ -1541,7 +1541,7 @@ One tell proves little; several together mean nobody edited the output. `scripts
 |---|---|---|---|
 | 1 | Hero that could sell anything ("Unlock the power of seamless…", "Elevate your…"; PL: "kompleksowe rozwiązania szyte na miarę", "na wyższy poziom") | `C15-generic-copy` | Say what it does and for whom, with one concrete outcome |
 | 2 | Filler openers/closers ("In today's fast-paced digital landscape", "Whether you're a… or a…", "In conclusion"; PL: "W dzisiejszym dynamicznym świecie") | `C15-generic-copy` | Delete the first sentence of each section; restate nothing at the end |
-| 3 | Shipped placeholders (lorem, `[Your Headline]`, "Your Company Name", "Nazwa firmy") | `C01-placeholder` (FAIL) | Real copy or a marked open item |
+| 3 | Shipped placeholders (lorem, `[Your Headline]`, "Your Company Name", `[Nazwa firmy]`, `example.com`) | `C01-placeholder` (FAIL) | Real copy or a marked open item |
 | 4 | Stock purple→blue gradient (`from-purple-600 to-blue-500`, #667eea→#764ba2) | `C15-default-gradient` | A colour derived from the subject's world (above) |
 | 5 | Emoji feature cards (🚀 Lightning Fast · 🔒 Secure) | `C15-emoji-cards` (≥ 2 emoji headings) | Show the feature: screenshot, command, number with source |
 | 6 | Every surface is the same glass/shadow card | `C15-same-card` (≥ 6) | Decide what matters most; only that is prominent |
@@ -1550,7 +1550,7 @@ One tell proves little; several together mean nobody edited the output. `scripts
 | 9 | Numbers without a source ("10x faster", "10,000+ teams", "99.9%") | `C15-unsourced-stat` | One real number with its method, or no stats section |
 | 10 | Links/buttons to nowhere (`href="#"`, `javascript:void(0)`, button without handler) | `C15-dead-link`; buttons → `smoke_test.mjs` | Real URL, or remove; legal pages must exist |
 | 11 | Form that pretends to submit (`console.log` + "Thanks!") | `C15-fake-submit`, `C02-inert-form` | Hostilo endpoint (`hostilo-deployment.md` §5) or no form |
-| 12 | Div soup, no alt, dead code (clickable `<div>`, `<img>` w/o `alt`, empty `catch {}`, stale `© 2024`) | `C15-clickable-div`, `C15-img-no-alt`, `C15-empty-catch`, `C15-stale-year` | `<button>`/`<a>`, real `alt` (or `alt=""` if decorative), handle errors visibly, current year |
+| 12 | Div soup, no alt, dead code (clickable `<div>`, `<img>` w/o `alt`, empty `catch {}` around a save/fetch — storage guards are fine —, stale `© 2024`) | `C15-clickable-div`, `C15-img-no-alt`, `C15-empty-catch`, `C15-stale-year` | `<button>`/`<a>`, real `alt` (or `alt=""` if decorative), handle errors visibly, current year |
 
 **Plain facts are not slop:** prices, opening hours, years in business, the number of rooms — state them; the scanner does not flag them. A WARN is a question to answer, not an order: keep a flagged phrase only when it is true and specific in context.
 
@@ -2396,7 +2396,7 @@ Object and its real or fictional status · 3–6 story chapters (what should the
 
 ## v2.3 — 2026-12-19 (Hostilo MCP schema and server instructions observed 2026-12-19)
 
-**Anti-AI-slop check (C15):** `check_site.py` now flags the 12 tells from scanaislop.com (generic/filler copy incl. Polish phrases, unsourced stats, anonymous testimonials, stock purple gradient, emoji cards, same-card layouts, `href="#"`, clickable divs, missing alt, empty catch, console-only submit, stale ©) as WARN, plus `C15-unedited` when ≥ 4 distinct tells appear; "Your Company"/"[Your …]"/"Nazwa firmy" are placeholders (C01). New `--audit` flag scans downloaded live HTML without asset checks. `design-directions.md` §12.1 table, QA human pass, `audit` mode procedure for Hostilo sites.
+**Anti-AI-slop check (C15):** `check_site.py` now flags the 12 tells from scanaislop.com (generic/filler copy incl. Polish phrases, unsourced stats, anonymous testimonials, stock purple gradient, emoji cards, same-card layouts, `href="#"`, clickable divs, missing alt, empty catch, console-only submit, stale ©) as WARN, plus `C15-unedited` when ≥ 4 distinct tells appear; "Your Company Name"/"[Your …]"/"[Nazwa …]" are placeholders (C01); empty `catch {}` is flagged only around a save/fetch (storage guards are deliberate) — both narrowed after a false-positive pass on 24 live Hostilo sites. New `--audit` flag scans downloaded live HTML without asset checks. `design-directions.md` §12.1 table, QA human pass, `audit` mode procedure for Hostilo sites.
 
 **Hostilo live findings (demo published at zorza-tourbillon.hostilo.page):** Hostilo injects og:image, a Cloudflare beacon and (Free) an inline-styled badge — a strict meta CSP must allow them (§13 "Injected markup"); large multi-file sites go up via `import_zip` + `zip_url`.
 
