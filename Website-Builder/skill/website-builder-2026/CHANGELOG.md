@@ -4,6 +4,8 @@
 
 **Anti-AI-slop check (C15):** `check_site.py` now flags the 12 tells from scanaislop.com (generic/filler copy incl. Polish phrases, unsourced stats, anonymous testimonials, stock purple gradient, emoji cards, same-card layouts, `href="#"`, clickable divs, missing alt, empty catch, console-only submit, stale ©) as WARN, plus `C15-unedited` when ≥ 4 distinct tells appear; "Your Company Name"/"[Your …]"/"[Nazwa …]" are placeholders (C01); empty `catch {}` is flagged only around a save/fetch (storage guards are deliberate) — both narrowed after a false-positive pass on 24 live Hostilo sites. New `--audit` flag scans downloaded live HTML without asset checks. `design-directions.md` §12.1 table, QA human pass, `audit` mode procedure for Hostilo sites.
 
+**Labelled demo forms:** `<form data-demo>` without `action` is accepted when the page says visibly that it is a demo and sends nothing (else `C02-demo-form` FAIL); on such pages `example.com` addresses are WARN, not FAIL.
+
 **Hostilo live findings (demo published at zorza-tourbillon.hostilo.page):** Hostilo injects og:image, a Cloudflare beacon and (Free) an inline-styled badge — a strict meta CSP must allow them (§13 "Injected markup"); large multi-file sites go up via `import_zip` + `zip_url`.
 
 **New: mode `showcase` (opt-in 3D/WebGL product story)** — `references/showcase-3d.md` (§17)

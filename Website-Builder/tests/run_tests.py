@@ -68,6 +68,11 @@ check("calculator form without contact fields is not C02-inert-form", "C02-inert
 jsform = good_html.replace("</main>", '<form id="lead"><label>E-mail <input type="email" name="email"></label><button>Wyślij</button></form><script>lead.onsubmit=e=>{e.preventDefault();fetch("https://hostilo.app/api_form.php",{method:"POST",body:new FormData(lead)})}</script></main>')
 rc, out = with_fixture(jsform)
 check("form sent with fetch() is not C02-inert-form", "C02-inert-form" not in out, out[-300:])
+demo = good_html.replace("</main>", '<form id="d" data-demo><label>E-mail <input type="email" name="email"></label><p>Demo form: nothing is sent.</p><button>Wyślij</button></form></main>')
+rc, out = with_fixture(demo)
+check("labelled data-demo form is accepted", rc == 0 and "C02-" not in out, out[-300:])
+rc, out = with_fixture(good_html.replace("</main>", '<form id="d" data-demo><label>E-mail <input type="email" name="email"></label><button>Wyślij</button></form></main>'))
+check("unlabelled data-demo form -> C02-demo-form", rc == 1 and "C02-demo-form" in out, out[-300:])
 with tempfile.TemporaryDirectory() as td:                 # --audit: downloaded live HTML without its assets
     (pathlib.Path(td) / "index.html").write_text(good_html)
     rc, out = run("--audit", td)

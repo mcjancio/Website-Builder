@@ -150,9 +150,11 @@ def check_file(path, root_dirs, draft, out, audit=False, slop=None, js_sends=Fal
     if path.suffix.lower() in (".js", ".mjs"):
         for m in re.finditer(r"""(?:import\s*\(?|from)\s*['"](https?:)?//([^'"/]+)""", text):
             rep("WARN", "C12-cdn", f"module imported from {m.group(2)}: vendor a pinned copy under libs/ (CSP, privacy, stability)")
+    demo_page = "data-demo" in text           # a labelled demo may show reserved example.com addresses on purpose
     for pat in PLACEHOLDERS:
         for m in re.finditer(pat, text, flags=re.I):
-            rep("WARN" if draft else "FAIL", "C01-placeholder", f"leftover placeholder `{m.group(0)}`")
+            soft = draft or (demo_page and m.group(0).lower().startswith("example."))
+            rep("WARN" if soft else "FAIL", "C01-placeholder", f"leftover placeholder `{m.group(0)}`" + (" (labelled demo: keep only if marked as sample)" if soft and not draft else ""))
     for pat in SECRETS:
         if re.search(pat, text): rep("FAIL", "C03-secret", f"possible secret matches /{pat}/")
     if "/api/forms/" in text: rep("FAIL", "C02-obsolete-endpoint", "obsolete form endpoint /api/forms/… (use https://hostilo.app/api_form.php)")
@@ -206,6 +208,10 @@ def check_file(path, root_dirs, draft, out, audit=False, slop=None, js_sends=Fal
         # a form is "inert" only if it asks for contact details (named email/tel/textarea fields) and nothing sends them
         asks_contact = any((tg == "textarea" or ty in ("email", "tel")) and ia.get("name") for tg, ty, ia in f["inputs"])
         sent_by_js = js_sends or re.search(r"\bfetch\s*\(|XMLHttpRequest|sendBeacon|api_form\.php", text) is not None
+        if "data-demo" in a and not action:
+            if not re.search(r"(?i)\bdemo\b|demonstrac|nothing (you enter )?is sent|nic nie (jest )?wysy|nie wysyła", re.sub(r"<[^>]+>", " ", text)):
+                rep("FAIL", "C02-demo-form", "form marked data-demo but the page never says visibly that it is a demo and sends nothing")
+            continue
         if action in ("", "#") and asks_contact and not sent_by_js:
             rep("FAIL", "C02-inert-form", f"form with action=`{action}` asks for contact details but sends nothing; remove it or configure the Hostilo form")
         if "hostilo.app" in action:
